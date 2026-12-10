@@ -22,3 +22,13 @@ export async function loadMakeHumanSample(fetchAsset = fetch, signal) {
   const rows = parseTarget(target, base.v.length);
   return {base, target: {name: 'Body shape (sample target)', rows, weight: 0}};
 }
+
+// The pinned HM08 file names its skin surface "body". Select it for display
+// without renumbering a single corner or dropping helpers from the mesh.
+export function makeHumanBodyPreview(mesh) {
+  const faces = mesh.f.filter(face => face.group === 'body');
+  if (!faces.length) throw Error('MakeHuman sample is missing the body surface.');
+  const indices = new Set();
+  for (const face of faces) for (const [index] of face.corners) indices.add(index);
+  return {faces, fitVertices: Array.from(indices, index => mesh.v[index])};
+}
