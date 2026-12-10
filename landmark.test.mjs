@@ -148,3 +148,52 @@ assert.equal(fitButton.disabled,false);assert.equal(fitButton.attrs['aria-presse
 fitButton.onclick();front.querySelector('[data-clear]').onclick();
 assert.equal(fitButton.disabled,true);assert.equal(fitButton.attrs['aria-pressed'],'false');
 console.log('PASS: knee preview gates, live deformation, exit, byte-identical OBJ export, and cancellation');
+
+const {parseOBJ,parseTarget,morph}=await import('./engine.mjs');
+const applyFit=els.get('knee-apply'),removeFit=els.get('knee-remove');
+front.querySelector('[data-align]').onclick();
+frontCanvas.onclick(tap(150,45));frontCanvas.onclick(tap(150,270));
+assert.equal(applyFit.hidden,true);assert.equal(removeFit.hidden,true);
+applyFit.onclick();
+assert.deepEqual(rendered.map(c=>c.read().signature),unfit);
+fitButton.onclick();
+assert.equal(applyFit.hidden,false);
+const previewShape=rendered.map(c=>c.read().signature);
+applyFit.onclick();
+assert.deepEqual(rendered.map(c=>c.read().signature),previewShape);
+assert.equal(applyFit.hidden,true);assert.equal(removeFit.hidden,false);
+assert.equal(fitButton.hidden,true);
+assert.match(fitStatus.textContent,/Applied \+3.0 pp.*OBJ export/);
+applyFit.onclick(); // Must not stack a second fit.
+const saveText=async()=>{els.get('save').onclick();return exports.at(-1).text()};
+const fittedText=await saveText();
+const original=parseOBJ(await exports[0].text()),fittedMesh=parseOBJ(fittedText);
+assert.notDeepEqual(fittedMesh.v,original.v);
+assert.deepEqual(fittedMesh.f,original.f);assert.deepEqual(fittedMesh.vt,original.vt);
+assert.equal(fittedMesh.v.length,original.v.length);
+for(let i=0;i<original.v.length;i++){
+ assert.equal(fittedMesh.v[i][0],original.v[i][0]);
+ assert.equal(fittedMesh.v[i][2],original.v[i][2]);
+ assert.ok(fittedMesh.v[i][1]>=original.v[i][1]);
+}
+front.querySelector('[data-clear]').onclick();
+side.querySelector('[data-clear-marks]').onclick();
+assert.equal(await saveText(),fittedText);assert.deepEqual(rendered.map(c=>c.read().signature),previewShape);
+const fitSlider=els.get('weights').children[0].children[0];
+fitSlider.value=.5;fitSlider.oninput();flush();
+const target={rows:parseTarget(await readFile(targetFile,'utf8'),original.v.length),weight:.5};
+assert.deepEqual(parseOBJ(await saveText()).v,morph(fittedMesh,[target]).v);
+els.get('reset').onclick();assert.equal(await saveText(),fittedText);
+let confirmed=false;
+globalThis.confirm=()=>{confirmed=true;return false};
+await els.get('sample').onclick();assert.equal(confirmed,true);assert.equal(await saveText(),fittedText);
+const sliderAfterReset=els.get('weights').children[0].children[0];
+sliderAfterReset.value=.5;sliderAfterReset.oninput();flush();
+removeFit.onclick();
+assert.deepEqual(parseOBJ(await saveText()).v,morph(original,[target]).v);
+els.get('reset').onclick();assert.equal(await saveText(),await exports[0].text());
+const obj=els.get('obj');
+await obj.onchange({target:{files:[{text:async()=>fittedText}]}});
+assert.equal(fitPanel.hidden,true);
+assert.equal(await saveText(),fittedText);
+console.log('PASS: apply equals preview, no stacking, independent marks and sliders, reversible fit, OBJ round-trip');

@@ -1,8 +1,15 @@
-# v0.1.7
+# v0.1.8
+1. Mark matched knees around 29% and tap **Preview knee fit**. Export before applying; the OBJ should still match the original.
+2. Tap **Apply knee fit**. The mesh keeps the previewed shape and the status says that export includes it. Editing/clearing marks must not change the applied shape.
+3. Export and reimport the OBJ. Its fitted shape, topology, group labels and UV indices should be retained. An imported OBJ does not carry editable fit history.
+4. Before reimporting, try **Remove knee fit**: it must restore the original at zero slider weight, or preserve the Body shape slider if it was moved. **Reset morphs** resets those sliders, not the applied fit.
+5. Run `node landmark.test.mjs <base.obj> <sample.target>` for interactions and the OBJ round-trip.
+
+## Protected v0.1.7 checks
 1. Load the MakeHuman sample and align matching standing front/side references. Mark both knees. Try around 29% in both views for a clear shift (HM08 is about 26.8%).
 2. Tap **Preview knee fit**. The amber mesh should move at the knees while the soles and hip level stay put. Exit preview to restore the teal original.
 3. Move one knee mark more than 2 pp away from the other. Preview should switch off and explain why. With both marks at 35%, the shift should be limited to +3 pp.
-4. Export before and during preview: the OBJ contents must match. Changing the Body shape slider must end preview; reset morphs to make it available again.
+4. Export before and during an unapplied preview: the OBJ contents must match. Changing the Body shape slider must end preview; reset morphs to make it available again.
 5. Run `node knee-fit.test.mjs <base.obj>` and the interactive replay below.
 
 ## Protected v0.1.6 checks
