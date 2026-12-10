@@ -5,3 +5,5 @@
 2026-12-10 v0.1.2: deduplicate preview edges, stroke in small batches, and coalesce slider redraws for the full MakeHuman mesh. No geometry or export changes.
 2026-12-10 v0.1.2: Cris reported PASS on iPad.
 2026-12-10 v0.1.3: show the HM08 body surface by default; a preview toggle restores the skirt, tights and other helper groups. Full mesh and OBJ export are unchanged.
+2026-12-10 v0.1.3: Cris confirmed PASS.
+2026-12-10 v0.1.4: manual crown-and-soles alignment for front and side images. References move, not the mesh.

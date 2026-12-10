@@ -1,4 +1,11 @@
-# v0.1.3
+# v0.1.4
+1. Load the MakeHuman sample. Pick upright front and side images of the same pose.
+2. For each image, tap **Align**, then the crown and the midpoint at floor level. The image should translate and scale uniformly to match the mesh height. Front and side are independent.
+3. **Realign** then **Cancel** should preserve the previous alignment. **Clear** returns just that view to a centred image. Replacing a reference resets its marks.
+4. Rotate your iPad and move the Body shape slider. The reference should stay aligned to the base mesh, and the existing morph/reset and helper toggle should still work.
+5. Test mathematics with `node alignment.test.mjs`. Existing topology checks below.
+
+## Protected v0.1.3 checks
 1. Open the live build: the cube still appears in Front, Side, and Rear.
 2. Tap **Load MakeHuman sample**. Expect 19,158 vertices, 18,486 polygons, and one target. In Front and Rear, the helper skirt and tights should no longer bridge the legs.
 3. Turn **Show helper geometry** on and off. The helpers should come and go without changing the mesh count, morph value, or framing.
