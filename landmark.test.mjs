@@ -11,7 +11,7 @@ const element=()=>{
  const el={style:{},dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this[k];delete this.attrs[k]},setPointerCapture(){},classList:{toggle(){}},getBoundingClientRect(){return {left:0,top:0,width:350,height:360}},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},value:'0.5',clientWidth:350,clientHeight:360};
  let active=[], current=[],max=0;
  const ctx={scale(){active=[];max=0},beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},stroke(){max=Math.max(max,current.length);active.push(...current)}};
- ctx.arc=()=>{};ctx.fill=()=>{};ctx.drawImage=(_img,...xy)=>el.lastImage=xy;el.getContext=()=>ctx;el.read=()=>({signature:JSON.stringify(active),max,num:active.length});
+ ctx.arc=()=>{};ctx.fill=()=>{};ctx.save=ctx.restore=ctx.setLineDash=()=>{};ctx.drawImage=(_img,...xy)=>el.lastImage=xy;el.getContext=()=>ctx;el.read=()=>({signature:JSON.stringify(active),max,num:active.length});
  const subs=new Map();el.querySelector=s=>{if(!subs.has(s)){subs.set(s,element());if(s==='canvas')rendered.push(subs.get(s))}return subs.get(s)};
  el.querySelectorAll=()=>el.markButtons??=(['Shoulder','Hip','Knee'].map(mark=>{const b=element();b.dataset.mark=mark;return b}));return el;
 };
@@ -233,3 +233,47 @@ assert.equal(nomLink.hidden,true);assert.equal(nomLink.href,undefined);
 els.get('reset').onclick();
 removeFit.onclick();assert.equal(exportLayer.disabled,true);
 console.log('PASS: NOM export is enabled only for an applied fit, alongside unchanged OBJ controls');
+
+// Guide steps use the same alignment and mark owners as individual editing.
+for(const [view,canvas,full] of [[front,frontCanvas,9],[side,sideCanvas,5]]){
+ await view.querySelector('input').onchange({target:{files:[{}]}});
+ const guide=view.querySelector('[data-guide]'),skip=view.querySelector('[data-guide-skip]'),status=view.querySelector('[data-ref-status]');
+ guide.onclick();assert.match(status.textContent,new RegExp('1 / '+full));
+ assert.equal(skip.hidden,true);
+ canvas.onclick(tap(175,45));assert.match(status.textContent,new RegExp('2 / '+full));
+ canvas.onclick(tap(175,40));assert.match(status.textContent,/below the crown/);
+ canvas.onclick(tap(175,270));assert.match(status.textContent,/shoulder/i);
+ assert.equal(skip.hidden,false);
+ skip.onclick();
+ if(view===front){
+  assert.match(status.textContent,/left waist edge/);
+  canvas.onclick(tap(159,136.5));assert.match(status.textContent,/right waist edge/);
+  canvas.onclick(tap(191,136.5));assert.match(status.textContent,/hip centreline/);
+  guide.onclick();assert.equal(skip.hidden,true);
+  assert.equal(find(front,'Front Left waist edge point').hidden,false);
+  guide.onclick();assert.match(status.textContent,/1 \/ 5.*shoulder/);
+  skip.onclick();skip.onclick();
+  canvas.onclick(tap(135,174.4));canvas.onclick(tap(215,174.4));
+ }else skip.onclick();
+ assert.match(status.textContent,/knee/i);
+ canvas.onclick(tap(175,223));
+ assert.match(status.textContent,/Guided pass finished/);
+ assert.equal(skip.hidden,true);
+}
+const batchPreview=els.get('batch-preview'),batchApply=els.get('batch-apply');
+assert.equal(batchPreview.disabled,false);
+assert.match(els.get('batch-fit-status').textContent,/knee height, hip width, waist width/);
+const unmodified=await saveText();
+batchPreview.onclick();assert.equal(batchApply.hidden,false);
+assert.equal(await saveText(),unmodified);
+batchPreview.onclick();assert.equal(batchApply.hidden,true);
+assert.equal(await saveText(),unmodified);
+batchPreview.onclick();batchApply.onclick();
+const combined=await saveText();assert.notEqual(combined,unmodified);
+for(const kind of ['knee','hip','waist'])els.get(kind+'-remove').onclick();
+assert.equal(await saveText(),unmodified);
+for(const kind of ['knee','hip','waist']){
+ els.get(kind+'-preview').onclick();els.get(kind+'-apply').onclick();
+}
+assert.equal(await saveText(),combined);
+console.log('PASS: guided alignment skips and resumes, and batch application matches individual fits');

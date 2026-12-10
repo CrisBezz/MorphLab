@@ -1,3 +1,9 @@
+# v0.1.14 guided points and batch fits
+1. Load MakeHuman and choose fresh Front and Side references. Tap **Guide Front points** or **Guide Side points** once. Mark crown and soles to align; keep tapping the requested landmarks without reselecting tools. Front includes both waist and hip outlines; Side covers the joints.
+2. Skip a point or stop and restart: placed marks and finished alignment should be kept; skipped/unplaced points can be filled later. After stopping, drag individual points as before.
+3. With two or more new eligible fits, tap **Preview ready fits → Apply ready fits**. The status lists the included fits, and preview alone cannot change an export. Removing one fit must leave the others intact.
+4. Export NOM and verify the applied edits blend on the single FIT layer. Automated check: the same marks applied together or individually produce identical mesh and NOM data.
+
 # v0.1.13 waist-width fit
 1. Load MakeHuman and align an upright **Front** reference. Use **Left waist edge** and **Right waist edge** under **Silhouette marks**; set both on the waist outline along the dashed guide.
 2. **Preview waist width → Apply waist width**. The waist should narrow or widen within ±15% of the base width. The hip-width line and knee height stay fixed. Add or remove the waist fit over an applied hip fit without changing the hip adjustment.
