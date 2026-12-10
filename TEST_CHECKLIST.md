@@ -1,3 +1,9 @@
+# v0.1.10 candidate only
+1. Cold-open independently of the NOM module. Check the cube, load MakeHuman, preview/apply knee fit, and export OBJ.
+2. Request NOM export with the module unavailable. Only the NOM export should fail; fitting and OBJ export must continue to work.
+3. Open the generated test NOM as a new project in Nomad. Sweep FIT from 100% to 0% and back. No distortion, fixed soles, and stable shape after saving and reopening. This is a separate gate from startup.
+4. Replay step 2 with `node landmark.test.mjs <base.obj> <sample.target> --missing-exporter`. Run the same command without the flag for the export path and `node nomad-export.test.mjs <base.obj>` for format assertions.
+
 # v0.1.8
 1. Mark matched knees around 29% and tap **Preview knee fit**. Export before applying; the OBJ should still match the original.
 2. Tap **Apply knee fit**. The mesh keeps the previewed shape and the status says that export includes it. Editing/clearing marks must not change the applied shape.

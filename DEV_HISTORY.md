@@ -15,3 +15,6 @@
 2026-12-10 v0.1.7: experimental knee-height fit preview on unmorphed HM08. Requires two standing knee marks within 2 pp; averages them, clamps the shift to ±3 pp, and tapers the vertical shift to zero at the soles and hip level. No changes to OBJ export or topology.
 2026-12-10 v0.1.7: Cris confirmed PASS.
 2026-12-10 v0.1.8: Apply and Remove for the knee-height fit. Apply freezes the preview on its own working base, separate from the Body shape slider and reference marks. Only applied fits enter OBJ export. The canonical HM08 sample and its landmark baseline stay unchanged.
+2026-12-10 v0.1.8: Cris confirmed PASS.
+2026-12-10 v0.1.9: did not load on iPad, so no in-app fit or export was tested. Separately, the supplied NOM file opened but distorted when the FIT slider moved. Restored v0.1.8 on main.
+2026-12-10 v0.1.10 candidate: NOM loads only when requested. The replacement writer uses raw arrays, an explicit editable mesh, native triangle sentinel and no stored normals. Not approved for live deployment until the slider is checked in Nomad.
