@@ -11,3 +11,5 @@
 2026-12-10 v0.1.5: draggable shoulder, hip and knee marks in both views, with draggable crown and soles when realigning. No mesh or export changes.
 2026-12-10 v0.1.5: Cris confirmed PASS.
 2026-12-10 v0.1.6: read-only front/side height comparison against verified HM08 joint groups; no fitting or mesh changes.
+2026-12-10 v0.1.6: Cris confirmed PASS.
+2026-12-10 v0.1.7: experimental knee-height fit preview on unmorphed HM08. Requires two standing knee marks within 2 pp; averages them, clamps the shift to ±3 pp, and tapers the vertical shift to zero at the soles and hip level. No changes to OBJ export or topology.

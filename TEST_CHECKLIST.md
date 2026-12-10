@@ -1,4 +1,11 @@
-# v0.1.6
+# v0.1.7
+1. Load the MakeHuman sample and align matching standing front/side references. Mark both knees. Try around 29% in both views for a clear shift (HM08 is about 26.8%).
+2. Tap **Preview knee fit**. The amber mesh should move at the knees while the soles and hip level stay put. Exit preview to restore the teal original.
+3. Move one knee mark more than 2 pp away from the other. Preview should switch off and explain why. With both marks at 35%, the shift should be limited to +3 pp.
+4. Export before and during preview: the OBJ contents must match. Changing the Body shape slider must end preview; reset morphs to make it available again.
+5. Run `node knee-fit.test.mjs <base.obj>` and the interactive replay below.
+
+## Protected v0.1.6 checks
 1. Load the MakeHuman sample. **Landmark comparison** shows shoulder, hip and knee values in **HM08 base**.
 2. Align front and side references. Mark the same joint in both. The row shows heights above the soles and the signed front–side difference. Drag one mark up: only its height and the dependent differences should change.
 3. **Avg − base** appears only once both views are marked. Clearing one view removes its measurements and the paired differences. The base values must not move with the Body shape slider.
