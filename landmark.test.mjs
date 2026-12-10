@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('.',import.meta.url));
 const html=await readFile(join(root,'index.html'),'utf8');
 const els=new Map(), rendered=[];
 const element=()=>{
- const el={style:{},dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},setPointerCapture(){},classList:{toggle(){}},getBoundingClientRect(){return {left:0,top:0,width:350,height:360}},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},value:'0.5',clientWidth:350,clientHeight:360};
+ const el={style:{},dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this[k];delete this.attrs[k]},setPointerCapture(){},classList:{toggle(){}},getBoundingClientRect(){return {left:0,top:0,width:350,height:360}},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},value:'0.5',clientWidth:350,clientHeight:360};
  let active=[], current=[],max=0;
  const ctx={scale(){active=[];max=0},beginPath(){current=[]},moveTo(...p){current.push(p)},lineTo(...p){current.push(p)},stroke(){max=Math.max(max,current.length);active.push(...current)}};
  ctx.arc=()=>{};ctx.fill=()=>{};ctx.drawImage=(_img,...xy)=>el.lastImage=xy;el.getContext=()=>ctx;el.read=()=>({signature:JSON.stringify(active),max,num:active.length});
@@ -223,5 +223,17 @@ assert.equal(exports.length,beforeLayer+1);
 assert.equal(exports.at(-1).type,'application/octet-stream');
 assert.equal(await exports.at(-1).slice(0,12).text(),'Nomad Sculpt');
 assert.match(els.get('nom-status').textContent,/FIT layer slider/);
+const nomLink=els.get('download-nom');
+assert.equal(nomLink.hidden,false);assert.match(nomLink.href,/^blob:/);
+nomLink.onclick({preventDefault(){assert.fail('valid download prevented')}});
+const finalSlider=els.get('weights').children[0].children[0];
+finalSlider.value=.25;finalSlider.oninput();flush();
+assert.equal(nomLink.hidden,true);assert.equal(nomLink.href,undefined);
+els.get('reset').onclick();
 removeFit.onclick();assert.equal(exportLayer.disabled,true);
+els.get('quick-fit').onclick();assert.equal(exportLayer.disabled,false);
+assert.equal(await saveText(),fittedText);
+await exportLayer.onclick();assert.equal(nomLink.hidden,false);
+removeFit.onclick();assert.equal(nomLink.hidden,true);
+
 console.log('PASS: NOM export is enabled only for an applied fit, alongside unchanged OBJ controls');

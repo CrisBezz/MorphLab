@@ -1,10 +1,10 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MorphLab 0.1.10</title><style>*{box-sizing:border-box}body{margin:0;background:#181d23;color:#dce5ec;font:15px system-ui}header,aside,section{padding:16px}header{border-bottom:1px solid #39434e}main{display:grid;grid-template-columns:260px 1fr}aside{background:#222a33}label{display:block;margin:12px 0}input{max-width:100%}button{padding:10px;background:#405d6c;color:white;border:0;border-radius:6px;margin:5px 0}.ref-stage{position:relative;overflow:hidden;border-radius:8px}.ref-stage canvas{display:block}.ref-marks{position:absolute;inset:0;pointer-events:none}.ref-handle{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}.ref-handle span{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ffc56b;color:#182027;font:bold 12px system-ui;border:1px solid #261c10}.ref-handle[data-anchor] span{background:#9ad6ff}.ref-handle:active{cursor:grabbing}[data-mark][aria-pressed=true]{outline:2px solid #ffc56b}.mark-tools{margin:5px 0}.mark-tools button{margin-right:3px}canvas.aligning{cursor:crosshair;touch-action:manipulation}button:disabled{opacity:.45}canvas{width:100%;height:360px;background:#11171d;border-radius:8px}.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.compare-scroll{overflow-x:auto}.compare-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}.compare-table th,.compare-table td{padding:8px;border-bottom:1px solid #39434e;text-align:right;white-space:nowrap}.compare-table th:first-child{text-align:left}.compare-table thead{background:#222a33}.comparison h2{font-size:16px;margin-bottom:6px}.comparison p{margin:8px 0}small{color:#a5b8c5}@media(max-width:800px){main{display:block}.views{grid-template-columns:1fr}canvas{height:300px}}</style><header><strong>MORPH<span style="color:#76c9cf">LAB</span></strong> · 0.1.10 <small>Local mesh fitting prototype</small></header><main><aside><button type="button" id="sample">Load MakeHuman sample</button><div id="sample-status" role="status"></div><div id="helper-tools" hidden><label><input id="helpers" type="checkbox"> Show helper geometry</label></div><label>Base OBJ <input id="obj" type="file" accept=".obj"></label><label>Matching morph targets <input id="targets" type="file" accept=".target" multiple></label><small>Only use targets for the exact original vertex order.</small><div id="weights"></div><button id="reset">Reset morphs</button><button id="save">Export OBJ</button><label>Reference opacity <input id="opacity" type="range" min="0" max="1" step=".05" value=".5"></label><p id="status" role="status"></p></aside><section><div class="views" id="views"></div><p><small>Y-up · front +Z · side +X · rear −Z. Align upright front and side references by their crown and soles. Images stay on this device. The MakeHuman sample hides helpers in preview only. OBJ export keeps the full mesh.</small></p><div class="comparison" id="comparison" hidden><h2>Landmark comparison</h2><div class="compare-scroll"><table class="compare-table" aria-label="Landmark heights"><thead><tr><th scope="col">Mark</th><th scope="col">Front</th><th scope="col">Side</th><th scope="col">Front − side</th><th scope="col">HM08 base</th><th scope="col">Avg − base</th></tr></thead><tbody id="comparison-rows"></tbody></table></div><p><small>Heights: 0% at the soles, 100% at the crown. Differences are in percentage points (pp). HM08 base is the unmorphed MakeHuman sample; the Body shape slider doesn’t change it.</small></p></div><div class="comparison" id="knee-fit" hidden><h2>Knee-height fit</h2><p><small>Standing front and side only. Adjusts knee height, not width or pose. Apply the fit to export it. NOM keeps FIT on a sculpt layer; OBJ bakes it into the mesh.</small></p><button id="knee-preview" type="button" aria-pressed="false" aria-describedby="knee-fit-status" disabled>Preview knee fit</button> <button id="knee-apply" type="button" hidden>Apply knee fit</button> <button id="knee-remove" type="button" hidden>Remove knee fit</button> <span id="knee-fit-status" role="status"></span><div><button id="save-nom" type="button" disabled>Export NOM with FIT layer</button> <span id="nom-status" role="status"></span></div></div></section></main><script type="module">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MorphLab 0.1.10</title><style>*{box-sizing:border-box}body{margin:0;background:#181d23;color:#dce5ec;font:15px system-ui}header,aside,section{padding:16px}header{border-bottom:1px solid #39434e}main{display:grid;grid-template-columns:260px 1fr}aside{background:#222a33}label{display:block;margin:12px 0}input{max-width:100%}button{padding:10px;background:#405d6c;color:white;border:0;border-radius:6px;margin:5px 0}.ref-stage{position:relative;overflow:hidden;border-radius:8px}.ref-stage canvas{display:block}.ref-marks{position:absolute;inset:0;pointer-events:none}.ref-handle{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}.ref-handle span{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ffc56b;color:#182027;font:bold 12px system-ui;border:1px solid #261c10}.ref-handle[data-anchor] span{background:#9ad6ff}.ref-handle:active{cursor:grabbing}[data-mark][aria-pressed=true]{outline:2px solid #ffc56b}.mark-tools{margin:5px 0}.mark-tools button{margin-right:3px}canvas.aligning{cursor:crosshair;touch-action:manipulation}button:disabled{opacity:.45}canvas{width:100%;height:360px;background:#11171d;border-radius:8px}.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.compare-scroll{overflow-x:auto}.compare-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}.compare-table th,.compare-table td{padding:8px;border-bottom:1px solid #39434e;text-align:right;white-space:nowrap}.compare-table th:first-child{text-align:left}.compare-table thead{background:#222a33}.comparison h2{font-size:16px;margin-bottom:6px}.comparison p{margin:8px 0}small{color:#a5b8c5}@media(max-width:800px){main{display:block}.views{grid-template-columns:1fr}canvas{height:300px}}</style><header><strong>MORPH<span style="color:#76c9cf">LAB</span></strong> · 0.1.10 <small>NOM export preview</small></header><main><aside><button type="button" id="sample">Load MakeHuman sample</button><div id="sample-status" role="status"></div><div id="helper-tools" hidden><label><input id="helpers" type="checkbox"> Show helper geometry</label></div><label>Base OBJ <input id="obj" type="file" accept=".obj"></label><label>Matching morph targets <input id="targets" type="file" accept=".target" multiple></label><small>Only use targets for the exact original vertex order.</small><div id="weights"></div><button id="reset">Reset morphs</button><button id="save">Export OBJ</button><label>Reference opacity <input id="opacity" type="range" min="0" max="1" step=".05" value=".5"></label><p id="status" role="status"></p></aside><section><div class="views" id="views"></div><p><small>Y-up · front +Z · side +X · rear −Z. Align upright front and side references by their crown and soles. Images stay on this device. The MakeHuman sample hides helpers in preview only. OBJ export keeps the full mesh.</small></p><div class="comparison" id="comparison" hidden><h2>Landmark comparison</h2><div class="compare-scroll"><table class="compare-table" aria-label="Landmark heights"><thead><tr><th scope="col">Mark</th><th scope="col">Front</th><th scope="col">Side</th><th scope="col">Front − side</th><th scope="col">HM08 base</th><th scope="col">Avg − base</th></tr></thead><tbody id="comparison-rows"></tbody></table></div><p><small>Heights: 0% at the soles, 100% at the crown. Differences are in percentage points (pp). HM08 base is the unmorphed MakeHuman sample; the Body shape slider doesn’t change it.</small></p></div><div class="comparison" id="knee-fit" hidden><h2>Knee-height fit</h2><p><small>Standing front and side only. Adjusts knee height, not width or pose. Apply the fit to export it. NOM keeps FIT on a sculpt layer; OBJ bakes it into the mesh.</small></p><button id="knee-preview" type="button" aria-pressed="false" aria-describedby="knee-fit-status" disabled>Preview knee fit</button> <button id="knee-apply" type="button" hidden>Apply knee fit</button> <button id="knee-remove" type="button" hidden>Remove knee fit</button> <span id="knee-fit-status" role="status"></span><p><button id="quick-fit" type="button">Apply demo knee fit</button> <small>Applies a +3 pp test fit. No reference images needed.</small></p><div><button id="save-nom" type="button" disabled>Prepare NOM with FIT layer</button> <a id="download-nom" hidden style="color:#9ad6ff" download="MorphLab-FIT.nom">Download NOM</a> <span id="nom-status" role="status"></span></div></div></section></main><script type="module">
 import {parseOBJ,parseTarget,morph,exportOBJ} from './engine.mjs?v=0.1.10';
 import {loadMakeHumanSample,makeHumanBodyPreview} from './sample.mjs?v=0.1.10';
 import {centeredReference,referencePoint,alignReference} from './alignment.mjs?v=0.1.10';
 import {landmarkNames,compareLandmarks,makeHumanBaseHeights} from './comparison.mjs?v=0.1.10';
 import {kneeFit,previewKneeFit} from './knee-fit.mjs?v=0.1.10';
-const $=id=>document.getElementById(id);let base=parseOBJ('v -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\nf 1 2 3 4\nf 5 8 7 6\nf 1 5 6 2\nf 2 6 7 3\nf 3 7 8 4\nf 4 8 5 1'),ts=[],refs=[],canvases=[],source="cube",bodyPreview=null,baseHeights=null,fitActive=false,appliedFit=null,nomBusy=false;
+const $=id=>document.getElementById(id);let base=parseOBJ('v -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\nf 1 2 3 4\nf 5 8 7 6\nf 1 5 6 2\nf 2 6 7 3\nf 3 7 8 4\nf 4 8 5 1'),ts=[],refs=[],canvases=[],source="cube",bodyPreview=null,baseHeights=null,fitActive=false,appliedFit=null,nomBusy=false,preparedNom=null;
 const edgeCache=new WeakMap();
 function wireEdges(faces){
   if(edgeCache.has(faces))return edgeCache.get(faces);
@@ -108,6 +108,8 @@ function showKneeFit(rows){
   const panel=$('knee-fit'),button=$('knee-preview'),status=$('knee-fit-status');
   panel.hidden=source!=='sample';
   $('save-nom').disabled=!appliedFit||nomBusy;
+  $('quick-fit').disabled=Boolean(appliedFit)||ts.some(t=>t.weight!==0);
+  if(preparedNom&&!matchesNom(preparedNom))clearPreparedNom();
   if(panel.hidden){fitActive=false;return null;}
   const plan=currentKneePlan(rows);
   if(plan.reason)fitActive=false;
@@ -127,11 +129,18 @@ $('knee-preview').onclick=()=>{if(!$('knee-preview').disabled){fitActive=!fitAct
 $('knee-apply').onclick=()=>{
   if(!fitActive)return;
   const plan=currentKneePlan(compareLandmarks(refs[0],refs[1],baseHeights));
-  if(!plan.reason){
-    const {lo,hi}=baseBounds();
-    appliedFit={shift:plan.shift,mesh:previewKneeFit(base,plan,lo[1],hi[1])};
-  }
+  if(!plan.reason)applyKneePlan(plan);
+};
+function applyKneePlan(plan){
+  const {lo,hi}=baseBounds();
+  appliedFit={shift:plan.shift,mesh:previewKneeFit(base,plan,lo[1],hi[1])};
   $('nom-status').textContent='';fitActive=false;draw();
+}
+$('quick-fit').onclick=()=>{
+  if(source!=='sample'||$('quick-fit').disabled)return;
+  const knee=baseHeights.Knee;
+  const plan=kneeFit({base:knee,front:knee+3,side:knee+3},baseHeights.Hip);
+  if(!plan.reason)applyKneePlan(plan);
 };
 $('knee-remove').onclick=()=>{if(appliedFit){appliedFit=null;$('nom-status').textContent='';draw();}};
 buildComparison();
@@ -308,18 +317,40 @@ function download(bytes,type,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
+function matchesNom(request){
+  return appliedFit===request.fit&&ts.length===request.targets.length&&
+    ts.every((t,i)=>t===request.targets[i]&&t.weight===request.weights[i]);
+}
+function clearPreparedNom(){
+  if(!preparedNom)return;
+  URL.revokeObjectURL(preparedNom.url);
+  preparedNom=null;
+  const link=$('download-nom');link.hidden=true;link.removeAttribute('href');
+  $('nom-status').textContent='';
+}
+$('download-nom').onclick=e=>{
+  if(!preparedNom||!matchesNom(preparedNom)){e.preventDefault();clearPreparedNom();}
+};
 $('save-nom').onclick=async()=>{
   if(!appliedFit||nomBusy)return;
-  const requestedFit=appliedFit,button=$('save-nom'),note=$('nom-status');
+  clearPreparedNom();
+  const request={fit:appliedFit,targets:ts.slice(),weights:ts.map(t=>t.weight)};
+  const button=$('save-nom'),note=$('nom-status'),link=$('download-nom');
   nomBusy=true;button.disabled=true;note.textContent='Preparing NOM export…';
   try{
-    // The optional exporter must never block app startup or OBJ export.
+    // Load only here. Download uses a separate direct user tap, after the import.
     const {exportFitNOM}=await import('./nomad-export.mjs?v=0.1.10');
-    if(appliedFit!==requestedFit)return;
-    download(exportFitNOM(morph(base,ts),workingMesh()),'application/octet-stream','MorphLab-FIT.nom');
-    note.textContent='Open in Nomad and use the FIT layer slider.';
+    if(!matchesNom(request)){
+      if(appliedFit===request.fit)note.textContent='Mesh changed. Prepare NOM again.';
+      return;
+    }
+    const bytes=exportFitNOM(morph(base,ts),workingMesh());
+    preparedNom={...request,url:URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))};
+    link.href=preparedNom.url;
+    link.hidden=false;
+    note.textContent='Download, then open in Nomad and use the FIT layer slider.';
   }catch(err){
-    if(appliedFit===requestedFit)note.textContent='NOM export unavailable. OBJ export still works. '+err.message;
+    if(appliedFit===request.fit)note.textContent='NOM export unavailable. OBJ export still works. '+err.message;
   }finally{
     nomBusy=false;button.disabled=!appliedFit;
   }

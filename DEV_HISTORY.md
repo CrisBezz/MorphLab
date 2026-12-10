@@ -18,3 +18,4 @@
 2026-12-10 v0.1.8: Cris confirmed PASS.
 2026-12-10 v0.1.9: did not load on iPad, so no in-app fit or export was tested. Separately, the supplied NOM file opened but distorted when the FIT slider moved. Restored v0.1.8 on main.
 2026-12-10 v0.1.10 candidate: NOM loads only when requested. The replacement writer uses raw arrays, an explicit editable mesh, native triangle sentinel and no stored normals. Not approved for live deployment until the slider is checked in Nomad.
+2026-12-10 v0.1.10 preview: Cris’s “Perfect! /nextbuild” accepted the standalone FIT slider. The isolated Pages preview adds an optional demo knee fit and separates asynchronous NOM preparation from the tap that downloads it. The stable root remains v0.1.8 until iPad startup and in-app export are accepted.
