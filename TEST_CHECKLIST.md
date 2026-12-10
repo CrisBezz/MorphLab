@@ -1,3 +1,9 @@
+# v0.1.12 hip-width fit
+1. Load MakeHuman and align an upright **Front** reference. Tap **Left hip edge**, then **Right hip edge**, and place the marks on the image’s outer hip edges along the dashed guide (not the arms). Drag to refine. Marks too far from hip level, too uneven or reversed do not enable fit.
+2. **Preview hip width → Apply hip width**. The pelvis should widen or narrow symmetrically (max ±15% relative to the base hip width); depth, knee height and soles stay put. Remove it to restore width. Body shape must be at zero to calculate a new fit, but changing it after applying should keep the applied fit.
+3. Add a knee fit from the standing front and side references, then **Prepare NOM with FIT layer → Download NOM**. A single FIT slider should vary both edits together. Remove either fit and confirm the other stays applied. Preview-only changes are not exported.
+4. Run `node hip-fit.test.mjs <base.obj>`, the NOM format test and the protected startup/knee replay. Confirm knee-only NOM is byte-identical to the approved fixture.
+
 # v0.1.11 main release
 1. Cold-open the main page: the cube appears, followed by all three views. Load the MakeHuman sample.
 2. Align matching standing front and side references, mark the knees in both views, then **Preview knee fit → Apply knee fit**. The demo shortcut stays on the frozen 0.1.10 preview, not the main page.

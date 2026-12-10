@@ -5,6 +5,7 @@ import {makeHumanBodyPreview} from './sample.mjs';
 import {makeHumanBaseHeights} from './comparison.mjs';
 import {previewKneeFit} from './knee-fit.mjs';
 import {exportFitNOM} from './nomad-export.mjs';
+import {makeHipBaseline,applyHipWidth} from './hip-fit.mjs';
 
 function read(bytes){
  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -60,5 +61,12 @@ const {Knee, Hip}=makeHumanBaseHeights(base,body),lo=Math.min(...body.map(p=>p[1
 for(const shift of [-3,3]){
  const fit=previewKneeFit(base,{shift,base:Knee,hip:Hip},lo,hi),bytes=check(base,fit);
  if(process.argv[3]&&shift>0)await writeFile(process.argv[3],bytes);
+}
+const hip=makeHipBaseline(base,makeHumanBodyPreview(base),Hip);
+for(const relative of [-.15,.15]){
+ const fit=applyHipWidth(base,{...hip,relative});
+ check(base,fit);
+ const knees=previewKneeFit(base,{shift:3,base:Knee,hip:Hip},lo,hi);
+ check(base,applyHipWidth(knees,{...hip,relative},base.v));
 }
 console.log('PASS: NOM v7 header, FIT data, exact topology and UV indices, 0/50/100% and both directions on HM08');

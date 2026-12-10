@@ -22,3 +22,5 @@
 2026-12-10 v0.1.10 startup correction: both v0.1.9 and the staged recovery page lacked the closing script tag. A real browser skipped the entire module even though the Node replay ran the raw script. Restore the closing tags and guard against this in the replay.
 2026-12-10 v0.1.10 preview: Cris reported PASS for iPad startup, in-app native NOM export and the FIT layer in Nomad.
 2026-12-10 v0.1.11: promote the accepted exporter and two-tap NOM download to the main page. Keep the demo knee fit in the frozen preview only. OBJ export remains available.
+2026-12-10 v0.1.11: Cris confirmed PASS on the main release.
+2026-12-10 v0.1.12: add draggable front-view hip edge marks and a bounded, symmetric HM08 hip-width fit. Preview, apply and remove it independently of knee height. Both applied fits are combined into the existing NOM FIT layer; OBJ and the accepted knee-only export remain unchanged.
