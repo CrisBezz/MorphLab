@@ -1,4 +1,10 @@
-# v0.1.5
+# v0.1.6
+1. Load the MakeHuman sample. **Landmark comparison** shows shoulder, hip and knee values in **HM08 base**.
+2. Align front and side references. Mark the same joint in both. The row shows heights above the soles and the signed front–side difference. Drag one mark up: only its height and the dependent differences should change.
+3. **Avg − base** appears only once both views are marked. Clearing one view removes its measurements and the paired differences. The base values must not move with the Body shape slider.
+4. Check the pure calculations and the shipped HM08 mesh: `node comparison.test.mjs <base.obj>`.
+
+## Protected v0.1.5 checks
 1. Align either upright front or side reference. Select **Shoulder**, **Hip** or **Knee**, then tap the joint height in the image. Drag the dot to refine it.
 2. **Realign** exposes blue crown and soles handles. Drag a handle, then **Apply**. **Cancel** should keep the previous alignment.
 3. Dragging marks must not change the mesh or the other view. Rotation/resize should keep marks attached to the image; replacing the image clears its marks. Touch scrolling should still work away from handles.

@@ -9,3 +9,5 @@
 2026-12-10 v0.1.4: manual crown-and-soles alignment for front and side images. References move, not the mesh.
 2026-12-10 v0.1.4: Cris confirmed PASS.
 2026-12-10 v0.1.5: draggable shoulder, hip and knee marks in both views, with draggable crown and soles when realigning. No mesh or export changes.
+2026-12-10 v0.1.5: Cris confirmed PASS.
+2026-12-10 v0.1.6: read-only front/side height comparison against verified HM08 joint groups; no fitting or mesh changes.
