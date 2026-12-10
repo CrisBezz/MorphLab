@@ -1,10 +1,4 @@
-# v0.1.9
-1. Load the MakeHuman sample, mark matching knee heights (try 29%), preview and apply. **Export NOM with FIT layer** is only enabled after Apply.
-2. Open `MorphLab-FIT.nom` as a new project in Nomad Sculpt. Select **MorphLab**, then **Layers > FIT**. At 100% the knees are fitted, at 0% the original knee height returns, and 50% is halfway. The slider is one sculpt layer on one mesh, not an object visibility toggle.
-3. Save and reopen in Nomad; check the FIT slider still works. If the Body shape slider was moved in MorphLab, that shape is held constant at both ends; FIT controls only the applied fit. OBJ still exports the applied mesh without an editable layer.
-4. Automated: `node nomad-export.test.mjs <base.obj>` and `node landmark.test.mjs <base.obj> <sample.target>`.
-
-## Protected v0.1.8 checks
+# v0.1.8
 1. Mark matched knees around 29% and tap **Preview knee fit**. Export before applying; the OBJ should still match the original.
 2. Tap **Apply knee fit**. The mesh keeps the previewed shape and the status says that export includes it. Editing/clearing marks must not change the applied shape.
 3. Export and reimport the OBJ. Its fitted shape, topology, group labels and UV indices should be retained. An imported OBJ does not carry editable fit history.
