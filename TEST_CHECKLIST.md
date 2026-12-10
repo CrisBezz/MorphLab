@@ -1,3 +1,10 @@
+# v0.1.11 main release
+1. Cold-open the main page: the cube appears, followed by all three views. Load the MakeHuman sample.
+2. Align matching standing front and side references, mark the knees in both views, then **Preview knee fit → Apply knee fit**. The demo shortcut stays on the frozen 0.1.10 preview, not the main page.
+3. **Prepare NOM with FIT layer → Download NOM**. Open the downloaded file as a Nomad project. FIT at 0% is the shape before applying the fit; 100% is the fitted shape. Between them the knees should move smoothly and the soles stay fixed. Other Body shape settings are held constant.
+4. **Export OBJ** still works. Changing morph weights or removing the fit makes any prepared NOM download invalid. The NOM module is not fetched on startup.
+5. Run the Node replay both with and without `--missing-exporter` and run the NOM format test with the pinned assets.
+
 # v0.1.10 iPad export preview
 1. Open `/preview/0.1.10/` in Safari and confirm the startup cube.
 2. Tap **Load MakeHuman sample**, then **Apply demo knee fit** (or apply your own aligned knee fit).

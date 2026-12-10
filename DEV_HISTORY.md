@@ -20,3 +20,5 @@
 2026-12-10 v0.1.10 candidate: NOM loads only when requested. The replacement writer uses raw arrays, an explicit editable mesh, native triangle sentinel and no stored normals. Not approved for live deployment until the slider is checked in Nomad.
 2026-12-10 v0.1.10 preview: Cris’s “Perfect! /nextbuild” accepted the standalone FIT slider. The isolated Pages preview adds an optional demo knee fit and separates asynchronous NOM preparation from the tap that downloads it. The stable root remains v0.1.8 until iPad startup and in-app export are accepted.
 2026-12-10 v0.1.10 startup correction: both v0.1.9 and the staged recovery page lacked the closing script tag. A real browser skipped the entire module even though the Node replay ran the raw script. Restore the closing tags and guard against this in the replay.
+2026-12-10 v0.1.10 preview: Cris reported PASS for iPad startup, in-app native NOM export and the FIT layer in Nomad.
+2026-12-10 v0.1.11: promote the accepted exporter and two-tap NOM download to the main page. Keep the demo knee fit in the frozen preview only. OBJ export remains available.
