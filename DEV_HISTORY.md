@@ -24,3 +24,5 @@
 2026-12-10 v0.1.11: promote the accepted exporter and two-tap NOM download to the main page. Keep the demo knee fit in the frozen preview only. OBJ export remains available.
 2026-12-10 v0.1.11: Cris confirmed PASS on the main release.
 2026-12-10 v0.1.12: add draggable front-view hip edge marks and a bounded, symmetric HM08 hip-width fit. Preview, apply and remove it independently of knee height. Both applied fits are combined into the existing NOM FIT layer; OBJ and the accepted knee-only export remain unchanged.
+2026-12-10 v0.1.12: Cris confirmed the hip-width fit passed on iPad.
+2026-12-10 v0.1.13: reuse the silhouette fitter for an independently removable, symmetric waist-width adjustment from two draggable front-reference marks. Hip width and knee height retain their existing behavior. All applied adjustments still export together on one editable NOM FIT layer.

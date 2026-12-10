@@ -1,3 +1,9 @@
+# v0.1.13 waist-width fit
+1. Load MakeHuman and align an upright **Front** reference. Use **Left waist edge** and **Right waist edge** under **Silhouette marks**; set both on the waist outline along the dashed guide.
+2. **Preview waist width → Apply waist width**. The waist should narrow or widen within ±15% of the base width. The hip-width line and knee height stay fixed. Add or remove the waist fit over an applied hip fit without changing the hip adjustment.
+3. **Prepare NOM with FIT layer → Download NOM**. The existing Nomad FIT slider blends all applied waist, hip and knee edits. OBJ still excludes unapplied previews.
+4. Run `node waist-fit.test.mjs <base.obj>`, the hip and NOM format tests, and the protected startup/knee replay with and without the exporter.
+
 # v0.1.12 hip-width fit
 1. Load MakeHuman and align an upright **Front** reference. Tap **Left hip edge**, then **Right hip edge**, and place the marks on the image’s outer hip edges along the dashed guide (not the arms). Drag to refine. Marks too far from hip level, too uneven or reversed do not enable fit.
 2. **Preview hip width → Apply hip width**. The pelvis should widen or narrow symmetrically (max ±15% relative to the base hip width); depth, knee height and soles stay put. Remove it to restore width. Body shape must be at zero to calculate a new fit, but changing it after applying should keep the applied fit.
