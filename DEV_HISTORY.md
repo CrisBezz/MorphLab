@@ -28,3 +28,5 @@
 2026-12-10 v0.1.13: reuse the silhouette fitter for an independently removable, symmetric waist-width adjustment from two draggable front-reference marks. Hip width and knee height retain their existing behavior. All applied adjustments still export together on one editable NOM FIT layer.
 2026-12-10 v0.1.13: Cris confirmed PASS on iPad.
 2026-12-10 v0.1.14: guide front and side alignment/landmark placement through consecutive points, reuse existing marks, and preview/apply multiple ready fits together. The existing per-fit controls, geometry and NOM writer are unchanged.
+2026-12-10 v0.1.14: Cris confirmed PASS on iPad.
+2026-12-10 v0.1.15: eight additional draggable marks across front and side enable four bounded torso fits in one build: chest width and chest, waist and hip depth. Each is independently removable. Guided marking, combined fitting, OBJ and native NOM retain the same workflow.

@@ -1,3 +1,9 @@
+# v0.1.15 grouped torso fits
+1. Run **Guide Front points** and place the two chest-width edges on the dashed line, then continue or skip remaining marks. Run **Guide Side points** and mark both torso edges at chest, waist and hips. Use the image’s left and right edges, regardless of the facing direction. Mark torso, not arms/clothing. Points too skewed, reversed or off the dashed level must not enable that fit.
+2. **Preview ready fits → Apply ready fits**. Check the list for chest width, chest depth, waist depth and hip depth. If the test reference nearly matches HM08, move the corresponding pair slightly in or out to see a clear adjustment. Knee height and the waist/hip front-width controls can still be combined.
+3. Under **Individual chest and depth fits**, remove one fit and check the others stay applied. Width should change across the front; depth should change from the side without altering front width or standing height. Chest width is capped at ±10%; depth at ±15%.
+4. Export NOM once and scrub **FIT** from 0% to 100%. Keep the mesh intact through the sweep. Automated: `node torso-fit.test.mjs <base.obj>`, the NOM format regression, and both startup/landmark replays. Batch and individual exports of the same marks must match byte-for-byte.
+
 # v0.1.14 guided points and batch fits
 1. Load MakeHuman and choose fresh Front and Side references. Tap **Guide Front points** or **Guide Side points** once. Mark crown and soles to align; keep tapping the requested landmarks without reselecting tools. Front includes both waist and hip outlines; Side covers the joints.
 2. Skip a point or stop and restart: placed marks and finished alignment should be kept; skipped/unplaced points can be filled later. After stopping, drag individual points as before.
