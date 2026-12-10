@@ -1,3 +1,10 @@
+# v0.1.10 iPad export preview
+1. Open `/preview/0.1.10/` in Safari and confirm the startup cube.
+2. Tap **Load MakeHuman sample**, then **Apply demo knee fit** (or apply your own aligned knee fit).
+3. Tap **Prepare NOM with FIT layer**, then **Download NOM**. Open the new file as a project in Nomad and sweep FIT **100% → 0% → 100%**: the knees move smoothly, soles stay fixed, and no vertices jump. This in-app round trip is separate from the standalone NOM test.
+4. Removing the fit or changing morph weights invalidates the prepared download. Stage the manual flow separately; OBJ still works if the optional NOM module is unavailable.
+5. Run `node landmark.test.mjs <base.obj> <sample.target>` with and without `--missing-exporter`, and `node nomad-export.test.mjs <base.obj>`.
+
 # v0.1.8
 1. Mark matched knees around 29% and tap **Preview knee fit**. Export before applying; the OBJ should still match the original.
 2. Tap **Apply knee fit**. The mesh keeps the previewed shape and the status says that export includes it. Editing/clearing marks must not change the applied shape.
