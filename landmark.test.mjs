@@ -5,6 +5,7 @@ import {join} from 'node:path';
 const [baseFile,targetFile,mode]=process.argv.slice(2);
 const root=fileURLToPath(new URL('.',import.meta.url));
 const html=await readFile(join(root,'index.html'),'utf8');
+assert.match(html, /<\/script>\s*<\/html>\s*$/i, "The browser needs a closed module script");
 const els=new Map(), rendered=[];
 const element=()=>{
  const el={style:{},dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this[k];delete this.attrs[k]},setPointerCapture(){},classList:{toggle(){}},getBoundingClientRect(){return {left:0,top:0,width:350,height:360}},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]},value:'0.5',clientWidth:350,clientHeight:360};
