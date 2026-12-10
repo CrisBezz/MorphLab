@@ -1,0 +1,3 @@
+# MakeHuman asset audit
+Verified upstream directory: https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
+Base OBJ: makehuman/data/3dobjs/base.obj, blob d26635e9326e3cca30778fd7b9c00062b03cce09, 1749303 bytes. Targets: makehuman/data/targets, including macrodetails, bodyshapes, armslegs, torso, head and facial groups. Rigs, poses, modifiers and proxies also present. Upstream LICENSE.md explicitly assigns bundled graphical assets CC0 1.0 and program logic AGPL. Do not copy program logic. Preserve helper vertices and exact vertex ordering; verify face masks and macro interpolation before use. Third-party assets need separate license checks. No asset binaries bundled yet.
