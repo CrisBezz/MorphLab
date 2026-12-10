@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MorphLab 0.1.4</title><style>*{box-sizing:border-box}body{margin:0;background:#181d23;color:#dce5ec;font:15px system-ui}header,aside,section{padding:16px}header{border-bottom:1px solid #39434e}main{display:grid;grid-template-columns:260px 1fr}aside{background:#222a33}label{display:block;margin:12px 0}input{max-width:100%}button{padding:10px;background:#405d6c;color:white;border:0;border-radius:6px;margin:5px 0}canvas.aligning{cursor:crosshair;touch-action:manipulation}button:disabled{opacity:.45}canvas{width:100%;height:360px;background:#11171d;border-radius:8px}.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}small{color:#a5b8c5}@media(max-width:800px){main{display:block}.views{grid-template-columns:1fr}canvas{height:300px}}</style><header><strong>MORPH<span style="color:#76c9cf">LAB</span></strong> · 0.1.4 <small>Local mesh fitting prototype</small></header><main><aside><button type="button" id="sample">Load MakeHuman sample</button><div id="sample-status" role="status"></div><div id="helper-tools" hidden><label><input id="helpers" type="checkbox"> Show helper geometry</label></div><label>Base OBJ <input id="obj" type="file" accept=".obj"></label><label>Matching morph targets <input id="targets" type="file" accept=".target" multiple></label><small>Only use targets for the exact original vertex order.</small><div id="weights"></div><button id="reset">Reset morphs</button><button id="save">Export OBJ</button><label>Reference opacity <input id="opacity" type="range" min="0" max="1" step=".05" value=".5"></label><p id="status" role="status"></p></aside><section><div class="views" id="views"></div><p><small>Y-up · front +Z · side +X · rear −Z. Align upright front and side references by their crown and soles. Images stay on this device. The MakeHuman sample hides helpers in preview only. OBJ export keeps the full mesh.</small></p></section></main><script type="module">
-import {parseOBJ,parseTarget,morph,exportOBJ} from './engine.mjs?v=0.1.4';
-import {loadMakeHumanSample,makeHumanBodyPreview} from './sample.mjs?v=0.1.4';
-import {centeredReference,referencePoint,alignReference} from './alignment.mjs?v=0.1.4';
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MorphLab 0.1.5</title><style>*{box-sizing:border-box}body{margin:0;background:#181d23;color:#dce5ec;font:15px system-ui}header,aside,section{padding:16px}header{border-bottom:1px solid #39434e}main{display:grid;grid-template-columns:260px 1fr}aside{background:#222a33}label{display:block;margin:12px 0}input{max-width:100%}button{padding:10px;background:#405d6c;color:white;border:0;border-radius:6px;margin:5px 0}.ref-stage{position:relative;overflow:hidden;border-radius:8px}.ref-stage canvas{display:block}.ref-marks{position:absolute;inset:0;pointer-events:none}.ref-handle{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:grab;pointer-events:auto;touch-action:none;user-select:none}.ref-handle span{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#ffc56b;color:#182027;font:bold 12px system-ui;border:1px solid #261c10}.ref-handle[data-anchor] span{background:#9ad6ff}.ref-handle:active{cursor:grabbing}[data-mark][aria-pressed=true]{outline:2px solid #ffc56b}.mark-tools{margin:5px 0}.mark-tools button{margin-right:3px}canvas.aligning{cursor:crosshair;touch-action:manipulation}button:disabled{opacity:.45}canvas{width:100%;height:360px;background:#11171d;border-radius:8px}.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}small{color:#a5b8c5}@media(max-width:800px){main{display:block}.views{grid-template-columns:1fr}canvas{height:300px}}</style><header><strong>MORPH<span style="color:#76c9cf">LAB</span></strong> · 0.1.5 <small>Local mesh fitting prototype</small></header><main><aside><button type="button" id="sample">Load MakeHuman sample</button><div id="sample-status" role="status"></div><div id="helper-tools" hidden><label><input id="helpers" type="checkbox"> Show helper geometry</label></div><label>Base OBJ <input id="obj" type="file" accept=".obj"></label><label>Matching morph targets <input id="targets" type="file" accept=".target" multiple></label><small>Only use targets for the exact original vertex order.</small><div id="weights"></div><button id="reset">Reset morphs</button><button id="save">Export OBJ</button><label>Reference opacity <input id="opacity" type="range" min="0" max="1" step=".05" value=".5"></label><p id="status" role="status"></p></aside><section><div class="views" id="views"></div><p><small>Y-up · front +Z · side +X · rear −Z. Align upright front and side references by their crown and soles. Images stay on this device. The MakeHuman sample hides helpers in preview only. OBJ export keeps the full mesh.</small></p></section></main><script type="module">
+import {parseOBJ,parseTarget,morph,exportOBJ} from './engine.mjs?v=0.1.5';
+import {loadMakeHumanSample,makeHumanBodyPreview} from './sample.mjs?v=0.1.5';
+import {centeredReference,referencePoint,alignReference} from './alignment.mjs?v=0.1.5';
 const $=id=>document.getElementById(id);let base=parseOBJ('v -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\nf 1 2 3 4\nf 5 8 7 6\nf 1 5 6 2\nf 2 6 7 3\nf 3 7 8 4\nf 4 8 5 1'),ts=[],refs=[],canvases=[],source="cube",bodyPreview=null;
 const edgeCache=new WeakMap();
 function wireEdges(faces){
@@ -54,28 +54,39 @@ function draw(){
     for(let start=0;start<edges.length;start+=256){
       ctx.beginPath();for(let k=start;k<Math.min(start+256,edges.length);k++){const [a,b]=edges[k];ctx.moveTo(...pts[a]);ctx.lineTo(...pts[b])}ctx.stroke();
     }
-    const ref=refs[i];if(ref?.picking&&ref.crown&&ref.rect){
+    const ref=refs[i];ref?.drawHandles?.();if(ref?.picking&&ref.crown&&ref.rect){
       const r=ref.rect;ctx.beginPath();ctx.arc(r.x+ref.crown.x*r.scale,r.y+ref.crown.y*r.scale,5,0,Math.PI*2);ctx.fillStyle='#fbc369';ctx.fill();
     }
   });
   $('status').textContent=m.v.length+' vertices · '+m.f.length+' polygons · '+ts.length+(ts.length===1?' target':' targets');
 }
+const landmarkNames=['Shoulder','Hip','Knee'];
 for(const [i,name] of ['Front','Side','Rear'].entries()){
   const el=document.createElement('div');
   el.innerHTML='<strong>'+name+'</strong><label>'+name+' reference <input type=file accept="image/*"></label>'+
-    (i<2?'<button type="button" data-align disabled>Align '+name+'</button> <button type="button" data-clear hidden>Clear '+name+' alignment</button>':'')+
-    '<div data-ref-status role="status"></div><canvas aria-label="'+name+' viewport"></canvas>';
+    (i<2?'<button type="button" data-align disabled>Align '+name+'</button> <button type="button" data-apply hidden>Apply '+name+' alignment</button> <button type="button" data-clear hidden>Clear '+name+' alignment</button>'+
+      '<div class="mark-tools" role="group" aria-label="'+name+' body landmarks" hidden>'+
+      landmarkNames.map(label=>'<button type="button" data-mark="'+label+'" aria-pressed="false">'+label+'</button>').join('')+
+      '<button type="button" data-clear-marks hidden>Clear '+name+' marks</button></div>':'')+
+    '<div data-ref-status role="status"></div><div class="ref-stage"><canvas aria-label="'+name+' viewport"></canvas><div class="ref-marks"></div></div>';
   $('views').append(el);
   const c=el.querySelector('canvas'),info=el.querySelector('[data-ref-status]'),input=el.querySelector('input');
-  const button=i<2?el.querySelector('[data-align]'):null,clear=i<2?el.querySelector('[data-clear]'):null;
-  const ref=refs[i]={image:null,anchors:null,picking:false,crown:null,rect:null,request:0};
+  const ref=refs[i]={image:null,anchors:null,picking:false,crown:null,rect:null,request:0,marks:{},markMode:null,draft:null};
   canvases.push(c);
+  const canAlign=i<2,button=el.querySelector('[data-align]'),clear=el.querySelector('[data-clear]'),apply=el.querySelector('[data-apply]');
+  const tools=el.querySelector('.mark-tools'),clearMarks=el.querySelector('[data-clear-marks]');
+  const markButtons=canAlign?Array.from(el.querySelectorAll('[data-mark]')):[];
+  let drag=null;
   function syncAlignment(){
-    if(!button)return;
+    if(!canAlign)return;
     button.disabled=!ref.image;
     button.textContent=ref.picking?'Cancel '+name+' alignment':(ref.anchors?'Realign ':'Align ')+name;
     clear.hidden=!ref.anchors||ref.picking;
-    c.classList.toggle('aligning',ref.picking);
+    apply.hidden=!ref.picking||!ref.draft;
+    tools.hidden=!ref.anchors||ref.picking;
+    clearMarks.hidden=!Object.keys(ref.marks).length;
+    for(const b of markButtons)b.setAttribute('aria-pressed',String(ref.markMode===b.dataset.mark));
+    c.classList.toggle('aligning',ref.picking||Boolean(ref.markMode));
   }
   input.onchange=async e=>{
     const file=e.target.files[0];if(!file)return;
@@ -84,34 +95,106 @@ for(const [i,name] of ['Front','Side','Rear'].entries()){
       const next=await createImageBitmap(file);
       if(request!==ref.request){next.close();return;}
       const previous=ref.image;
-      ref.image=next;ref.anchors=null;ref.picking=false;ref.crown=null;
+      ref.image=next;ref.anchors=null;ref.picking=false;ref.crown=null;ref.marks={};ref.markMode=null;ref.draft=null;drag=null;
       previous?.close();info.textContent='';syncAlignment();draw();
     }catch(err){
       if(request===ref.request)info.textContent='Could not open the reference image. '+err.message;
     }
   };
-  if(!button)continue;
+  if(!canAlign)continue;
+  function imagePoint(e){
+    const box=c.getBoundingClientRect();
+    return referencePoint({x:(e.clientX-box.left)*c.clientWidth/box.width,y:(e.clientY-box.top)*c.clientHeight/box.height},
+      ref.rect,ref.image.width,ref.image.height);
+  }
+  function validPair(pair){
+    return pair[1].y-pair[0].y>=ref.image.height*.05&&alignReference(...pair,ref.projection);
+  }
+  function commitAlignment(pair){
+    if(!validPair(pair))return false;
+    ref.anchors=pair;ref.crown=null;ref.picking=false;ref.draft=null;
+    info.textContent='Reference aligned.';syncAlignment();draw();return true;
+  }
   button.onclick=()=>{
-    ref.picking=!ref.picking;ref.crown=null;
-    info.textContent=ref.picking?'Tap the centre of the top of the head.':(ref.anchors?'Reference aligned.':'');
+    ref.picking=!ref.picking;ref.crown=null;ref.markMode=null;drag=null;
+    ref.draft=ref.picking&&ref.anchors?ref.anchors.slice():null;
+    info.textContent=ref.picking?(ref.draft?'Drag either blue point and tap Apply, or tap two new points.':'Tap the centre of the top of the head.'):(ref.anchors?'Reference aligned.':'');
     syncAlignment();draw();
   };
   clear.onclick=()=>{
-    ref.anchors=null;info.textContent='Alignment cleared.';syncAlignment();draw();
+    ref.anchors=null;ref.markMode=null;drag=null;info.textContent='Alignment cleared.';syncAlignment();draw();
+  };
+  apply.onclick=()=>{if(ref.draft&&!commitAlignment(ref.draft))info.textContent='Place the soles below the crown.';};
+  clearMarks.onclick=()=>{
+    ref.marks={};ref.markMode=null;drag=null;info.textContent='Body marks cleared.';syncAlignment();draw();
+  };
+  for(const b of markButtons)b.onclick=()=>{
+    const key=b.dataset.mark;ref.markMode=ref.markMode===key?null:key;
+    info.textContent=ref.markMode?'Tap the '+key.toLowerCase()+(i===0?' centreline.':' joint.'):'Landmark placement cancelled.';
+    syncAlignment();draw();
+  };
+  const handles=new Map();
+  function createHandle(key,letter,anchor){
+    const h=document.createElement('button');h.type='button';h.className='ref-handle';h.hidden=true;
+    h.setAttribute('aria-label',name+' '+key+' point');if(anchor!==null)h.setAttribute('data-anchor','');
+    const icon=document.createElement('span');icon.textContent=letter;h.append(icon);
+    el.querySelector('.ref-marks').append(h);handles.set(key,{h,anchor});
+    h.onpointerdown=e=>{
+      if(!ref.rect||e.button!==0||drag)return;
+      const grab=imagePoint(e),old=anchor===null?ref.marks[key]:ref.draft?.[anchor];if(!grab||!old)return;
+      e.preventDefault();h.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,key,anchor,old,dx:old.x-grab.x,dy:old.y-grab.y};
+      ref.markMode=null;
+      if(anchor!==null)ref.crown=null;
+      syncAlignment();
+    };
+    function move(e){
+      if(drag?.id!==e.pointerId||drag.key!==key)return;
+      const hit=imagePoint(e);if(!hit)return;
+      const point={x:hit.x+drag.dx,y:hit.y+drag.dy};
+      if(point.x<0||point.x>ref.image.width||point.y<0||point.y>ref.image.height)return;
+      if(anchor===null)ref.marks[key]=point;
+      else{
+        const pair=ref.draft.slice();pair[anchor]=point;if(!validPair(pair))return;
+        ref.draft=pair;
+      }
+      queueDraw();
+    }
+    h.onpointermove=move;
+    h.onpointerup=e=>{
+      if(drag?.id!==e.pointerId||drag.key!==key)return;
+      move(e);drag=null;info.textContent=anchor===null?key+' updated.':'Point adjusted. Tap Apply to keep it.';
+    };
+    h.onpointercancel=e=>{
+      if(drag?.id!==e.pointerId||drag.key!==key)return;
+      if(anchor===null)ref.marks[key]=drag.old;
+      else ref.draft[anchor]=drag.old;
+      drag=null;queueDraw();
+    };
+    h.onlostpointercapture=h.onpointercancel;
+  }
+  createHandle('Crown','C',0);createHandle('Soles','F',1);
+  for(const key of landmarkNames)createHandle(key,key[0],null);
+  ref.drawHandles=()=>{
+    for(const [key,{h,anchor}] of handles){
+      const p=anchor===null?(!ref.picking&&ref.anchors?ref.marks[key]:null):(ref.picking?ref.draft?.[anchor]:null);
+      if(!p||!ref.rect){h.hidden=true;continue;}
+      const x=ref.rect.x+p.x*ref.rect.scale,y=ref.rect.y+p.y*ref.rect.scale;
+      h.hidden=x<0||x>c.clientWidth||y<0||y>c.clientHeight;
+      h.style.left=x+'px';h.style.top=y+'px';
+    }
   };
   c.onclick=e=>{
-    if(!ref.picking||!ref.image||!ref.rect)return;
-    const box=c.getBoundingClientRect();
-    const point=referencePoint({x:(e.clientX-box.left)*c.clientWidth/box.width,y:(e.clientY-box.top)*c.clientHeight/box.height},
-      ref.rect,ref.image.width,ref.image.height);
-    if(!point){info.textContent=ref.crown?'Tap the soles inside the image.':'Tap the top of the head inside the image.';return;}
-    if(!ref.crown){ref.crown=point;info.textContent='Tap midway between the soles at floor level.';draw();return;}
-    if(point.y-ref.crown.y<ref.image.height*.05){
-      info.textContent='Tap the soles below the head mark, or cancel to start again.';return;
+    if((!ref.picking&&!ref.markMode)||!ref.image||!ref.rect)return;
+    const point=imagePoint(e);
+    if(ref.markMode){
+      if(!point){info.textContent='Place the mark inside the reference image.';return;}
+      const key=ref.markMode;ref.marks[key]=point;ref.markMode=null;
+      info.textContent=key+' marked. Drag the dot to fine-tune it.';syncAlignment();draw();return;
     }
-    if(!alignReference(ref.crown,point,ref.projection)){info.textContent='Load a mesh with height before aligning this reference.';return;}
-    ref.anchors=[ref.crown,point];ref.crown=null;ref.picking=false;
-    info.textContent='Reference aligned.';syncAlignment();draw();
+    if(!point){info.textContent=ref.crown?'Tap the soles inside the image.':'Tap the top of the head inside the image.';return;}
+    if(!ref.crown){ref.crown=point;ref.draft=null;info.textContent='Tap midway between the soles at floor level.';syncAlignment();draw();return;}
+    if(!commitAlignment([ref.crown,point]))info.textContent='Tap the soles below the crown, or cancel to start again.';
   };
 }
 function controls(){$('weights').replaceChildren();for(const t of ts){const l=document.createElement('label');l.textContent=t.name+' ';const n=document.createElement('input');n.type='range';n.min=-1;n.max=1;n.step=.01;n.value=t.weight;n.oninput=()=>{t.weight=+n.value;queueDraw()};l.append(n);$('weights').append(l)}}

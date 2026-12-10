@@ -7,3 +7,5 @@
 2026-12-10 v0.1.3: show the HM08 body surface by default; a preview toggle restores the skirt, tights and other helper groups. Full mesh and OBJ export are unchanged.
 2026-12-10 v0.1.3: Cris confirmed PASS.
 2026-12-10 v0.1.4: manual crown-and-soles alignment for front and side images. References move, not the mesh.
+2026-12-10 v0.1.4: Cris confirmed PASS.
+2026-12-10 v0.1.5: draggable shoulder, hip and knee marks in both views, with draggable crown and soles when realigning. No mesh or export changes.

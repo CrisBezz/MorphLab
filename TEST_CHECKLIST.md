@@ -1,4 +1,11 @@
-# v0.1.4
+# v0.1.5
+1. Align either upright front or side reference. Select **Shoulder**, **Hip** or **Knee**, then tap the joint height in the image. Drag the dot to refine it.
+2. **Realign** exposes blue crown and soles handles. Drag a handle, then **Apply**. **Cancel** should keep the previous alignment.
+3. Dragging marks must not change the mesh or the other view. Rotation/resize should keep marks attached to the image; replacing the image clears its marks. Touch scrolling should still work away from handles.
+
+Automated interaction replay: `node landmark.test.mjs <base.obj> <sample.target>`.
+
+## Protected v0.1.4 checks
 1. Load the MakeHuman sample. Pick upright front and side images of the same pose.
 2. For each image, tap **Align**, then the crown and the midpoint at floor level. The image should translate and scale uniformly to match the mesh height. Front and side are independent.
 3. **Realign** then **Cancel** should preserve the previous alignment. **Clear** returns just that view to a centred image. Replacing a reference resets its marks.
