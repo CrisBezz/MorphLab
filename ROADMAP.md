@@ -16,3 +16,5 @@ Cris accepted v0.1.17. v0.1.18 adds a front-only arm width bundle at upper arm, 
 Cris accepted v0.1.18. v0.1.19 begins automatic-first marking with local silhouette suggestions and a review step. Extend reliable anatomical coverage only after clean and ambiguous silhouettes are checked. Keep guided manual placement for unsupported or unclear points.
 
 Cris accepted the v0.1.19 workflow with a partial-detection caveat. v0.1.20 improves Front shadow and pelvis handling and reports which torso rows still need manual marks. Keep uncertain silhouette cases manual.
+
+Before expanding automatic markers, prove a whole-body match to Giant Powerhouse. The isolated 0.1.21 front proof measures silhouette agreement and exports a body-only FIT layer, without estimating depth or doing automatic registration. Treat a matching side view and a viable two-view fit as the next evidence gate, not more point-by-point passes.

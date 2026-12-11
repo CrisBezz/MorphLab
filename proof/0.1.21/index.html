@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorphLab 0.1.21 | Front Fit Proof</title>
+<style>
+:root{color-scheme:dark;background:#151c23;color:#e5f0f3;font:16px system-ui}
+body{max-width:920px;margin:0 auto;padding:20px}
+h1{margin:.5em 0 .2em} p{max-width:68ch;color:#b9c9d0}
+.controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin:18px 0}
+label{display:grid;gap:5px} input{max-width:100%;accent-color:#70ccd4}
+button,a{color:#bceef0} button{font:inherit;background:#263c47;padding:8px 12px;border:1px solid #43626a;border-radius:6px}
+[hidden]{display:none!important}
+figure{margin:0;display:grid;place-items:center;background:#11181d;border-radius:10px;padding:10px}
+canvas{max-width:100%;height:auto;display:block} figcaption{margin:8px;color:#b9c9d0;font-size:.9rem}
+code{font-size:.85em} .small{font-size:.85rem}
+</style>
+<header><small>MORPHLAB / EXPERIMENTAL BUILD 0.1.21</small>
+<h1>Front Fit Proof</h1>
+<p>Review a prepared fit from the original MakeHuman body to a new front silhouette. This is a proof, not automatic image fitting. The side depth is unchanged.</p></header>
+<main>
+<div class="controls">
+  <label>Open a proof case (.json)<input id="case" type="file" accept=".json,application/json"></label>
+  <label id="amount-label" hidden>FIT <output id="percentage" for="amount">100%</output><input aria-label="FIT strength" id="amount" type="range" min="0" max="100" value="100"></label>
+</div>
+<p id="status" role="status">Choose a prepared proof case. It stays on your device.</p>
+<figure hidden id="figure"><canvas id="view" width="680" height="460" aria-label="Original and FIT front silhouettes"></canvas>
+<figcaption>Original on the left. Editable FIT on the right. Same height and scale.</figcaption></figure>
+<div class="controls"><button id="prepare" type="button" hidden>Prepare Nomad FIT</button><a id="download" hidden download="MorphLab-FIT-Proof.nom">Download NOM</a></div>
+<p class="small"><a href="../../">Back to MorphLab</a></p>
+</main>
+<script type="module">
+import {loadMakeHumanSample} from '../../sample.mjs?v=0.1.20';
+import {applyFrontProof} from '../../front-proof.mjs?v=0.1.21';
+const $=key=>document.getElementById(key);
+let proof=null, request=0, job=null, pending=false, url=null, cached=null;
+const c=$('view'),ctx=c.getContext('2d');
+function clear(){
+  if(url)URL.revokeObjectURL(url);url=null;
+  $('download').hidden=true;$('download').removeAttribute('href');
+}
+function draw(){
+  if(!proof)return;
+  const {base,fitted}=proof,t=+$('amount').value/100;
+  $('percentage').textContent=Math.round(t*100)+'%';
+  let floor=Infinity,crown=-Infinity,low=Infinity,high=-Infinity;
+  for(const [x,y] of base.v){floor=Math.min(floor,y);crown=Math.max(crown,y);low=Math.min(low,x);high=Math.max(high,x);}
+  const s=(c.height-55)/(crown-floor),center=(low+high)/2;
+  ctx.clearRect(0,0,c.width,c.height);
+  for(let k=0;k<2;k++){
+    const factor=k?t:0,p=base.v.map(([x,y],j)=>[c.width*(k*.5+.25)+(x+(fitted.v[j][0]-x)*factor-center)*s,
+      c.height-20-(y+(fitted.v[j][1]-y)*factor-floor)*s]);
+    const outline=new Path2D();
+    for(const {corners} of base.f){
+      const q=corners.map(([i])=>p[i]);
+      const area=q.reduce((v,[x,y],i)=>v+x*q[(i+1)%q.length][1]-y*q[(i+1)%q.length][0],0);
+      if(area<0)q.reverse();
+      outline.moveTo(...q[0]);for(let j=1;j<q.length;j++)outline.lineTo(...q[j]);outline.closePath();
+    }
+    ctx.fillStyle=k?'#71d1d9':'#a4b5be';ctx.fill(outline);
+    ctx.fillStyle='#e6f3f8';ctx.font='16px system-ui';ctx.textAlign='center';
+    ctx.fillText(k?'FIT '+$('percentage').textContent:'Original',c.width*(k*.5+.25),20);
+  }
+}
+$('amount').oninput=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()});}};
+$('case').onchange=async()=>{
+  const file=$('case').files[0];if(!file)return;
+  const serial=++request;proof=null;clear();$('figure').hidden=$('amount-label').hidden=$('prepare').hidden=true;
+  $('prepare').disabled=false;
+  $('status').textContent='Loading the verified body and checking the fit…';
+  try{
+    if(file.size>100000)throw Error('This proof case is too large.');
+    const recipe=JSON.parse(await file.text());
+    if(!cached){
+      const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+      try{cached=(await loadMakeHumanSample(fetch,ac.signal)).base;}finally{clearTimeout(timer);}
+    }
+    const next=applyFrontProof(cached,recipe);if(serial!==request)return;
+    proof=next;$('amount').value=100;
+    $('figure').hidden=$('amount-label').hidden=$('prepare').hidden=false;
+    $('status').textContent='Proof ready. Drag FIT to compare the original and fitted silhouettes.';
+    draw();
+  }catch(err){if(serial===request)$('status').textContent='Could not load the proof: '+err.message;}
+};
+$('prepare').onclick=async()=>{
+  if(!proof||job===proof)return;
+  const active=job=proof;clear();$('prepare').disabled=true;
+  try{
+    const {exportFitNOM}=await import('../../nomad-export.mjs?v=0.1.20');
+    if(active!==proof)return;
+    const bytes=exportFitNOM(active.base,active.fitted);
+    url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+    $('download').href=url;$('download').hidden=false;
+  }catch(err){if(active===proof)$('status').textContent=err.message;}
+  finally{if(job===active)job=null;if(active===proof)$('prepare').disabled=false;}
+};
+</script>
+</html>

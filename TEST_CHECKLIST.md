@@ -1,3 +1,8 @@
+# v0.1.21 isolated front proof
+1. Open the supplied private comparison and NOM. Sweep the single FIT layer from 0% (same MakeHuman skin) to 100% (curated front fit). Expect broader shoulders, larger arms and legs, and lowered arms. Judge likeness from the front only; depth and muscle relief were not reconstructed.
+2. In `/proof/0.1.21/`, open the supplied private JSON case, sweep FIT and prepare/download NOM. The main app and ordinary fits are unchanged. Never commit the reference image, case file, or generated exports.
+3. Run `node front-proof.test.mjs <base.obj>` for affine precision, unchanged depth/topology, invalid case rejection and fold rejection. Verify the supplied NOM raw positions and FIT offsets at the original, intermediate and fitted states.
+
 # v0.1.20 front silhouette fixes
 1. Load MakeHuman and the same metallic reference that previously suggested only waist. Tap **Suggest Front points**, check the blue crown/soles, then **Apply Front alignment**. Look for six torso dots. If the hip guide hits the leg split, the hip dots should be on the continuous outline just above it; the status gives the offset.
 2. Drag a point and tap Suggest again. Existing marks should be kept. An actual arm overlap still stays manual; no suggested points should change the mesh or exports until a fit is applied.
