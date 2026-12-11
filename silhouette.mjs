@@ -75,24 +75,79 @@ export function findSilhouette(rgba,w,h,sourceW=w,sourceH=h){
     anchors:[{x:cx*sourceW/w,y:top*sourceH/h},{x:fx*sourceW/w,y:(bottom+1)*sourceH/h}]};
 }
 
-// The mesh guide supplies the level. Two visible air gaps certify an isolated
-// central torso run. A joined arm or uncertain outline is left for manual input.
-export function frontTorsoPair(mask,anchors,level){
+// Look for an isolated central outline, not an exact count of foreground runs.
+function torsoSection(runs,first,last,limits){
+  const {mid,gap,minWidth,maxWidth}=limits;
+  if(first<1||last>=runs.length-1)return null;
+  const left=runs[first][0],right=runs[last][1],w=right-left;
+  if(w<minWidth||w>maxWidth||mid<left+w*.22||mid>right-w*.22||
+      left-runs[first-1][1]<gap||runs[last+1][0]-right<gap)return null;
+  const total=(lo,hi)=>runs.slice(lo,hi).reduce((n,[a,b])=>n+b-a,0);
+  if(total(0,first)<gap||total(last+1)<gap)return null;
+  return [left,right];
+}
+
+function bandEdges(rows,row,limits){
+  const {band,drift,mid,hole,totalHoles}=limits;
+  const near=rows.slice(row-band,row+band+1);
+  if(near.length!==2*band+1)return null;
+  const cleanSection=runs=>{
+    const c=runs.findIndex(([l,r])=>l<=mid&&mid<=r);
+    return torsoSection(runs,c,c,limits);
+  };
+  const clean=near.map(cleanSection);
+  const matches=(a,b)=>a&&b&&Math.abs(a[0]-b[0])<=drift&&Math.abs(a[1]-b[1])<=drift;
+  // Nearby intact rows must agree on both outside contours. The wider band
+  // can corroborate a short shadow crossing the guide, but cannot supply
+  // missing outside edges at the guide itself.
+  const wider=rows.slice(Math.max(0,row-2*band),row+2*band+1).map(cleanSection);
+  const seed=clean.find(p=>p&&clean.filter(c=>matches(c,p)).length>=Math.max(1,band-1)&&
+    wider.filter(c=>matches(c,p)).length>=2*band+1);
+  if(!seed)return null;
+  const repaired=near.map((runs,k)=>{
+    if(matches(clean[k],seed))return clean[k];
+    const first=runs.findIndex(([l])=>Math.abs(l-seed[0])<=drift);
+    const last=runs.findIndex(([,r])=>Math.abs(r-seed[1])<=drift);
+    if(first<0||last<=first)return null;
+    let missing=0;
+    for(let j=first+1;j<=last;j++){
+      const width=runs[j][0]-runs[j-1][1];
+      if(width>hole)return null;
+      missing+=width;
+    }
+    if(missing>totalHoles||missing>(seed[1]-seed[0])*.24)return null;
+    return torsoSection(runs,first,last,limits);
+  });
+  const center=repaired[band];
+  return center&&repaired.every(p=>matches(p,center))?center:null;
+}
+
+function legSplit(rows,row,{span,mid,gap}){
+  // Require a sustained central opening with both thighs beside it. An
+  // isolated chest shadow or a hand touching the hip isn't a leg split.
+  const at=row+Math.round(span*.02),count=Math.max(3,Math.round(span*.01));
+  for(let y=at;y<at+count;y++){
+    const runs=rows[y]??[],left=runs.filter(([,r])=>r<=mid).at(-1),right=runs.find(([l])=>l>=mid);
+    if(runs.some(([l,r])=>l<mid&&r>mid)||!left||!right||right[0]-left[1]<gap||
+       mid-left[1]>span*.09||right[0]-mid>span*.09||
+       left[1]-left[0]<span*.035||right[1]-right[0]<span*.035)return false;
+  }
+  return true;
+}
+
+export function frontTorsoPair(mask,anchors,level,{hip=false}={}){
   if(!Number.isFinite(level)||level<=0||level>=100)return null;
   const [top,bottom]=anchors,height=bottom.y-top.y;
-  const y=bottom.y-height*level/100,pxY=Math.floor(y/mask.scaleY);
+  if(!(height>0))return null;
   const span=height/mask.scaleY,mid=(top.x+bottom.x)/2/mask.scaleX;
-  const gap=Math.max(2,span*.007),band=Math.max(1,Math.round(span*.008));
-  const pairs=[];
-  for(let r=pxY-band;r<=pxY+band;r++){
-    const runs=mask.rows[r];
-    if(runs?.length!==3)return null;
-    const [a,b,c]=runs,w=b[1]-b[0];
-    if(b[0]+w*.22>mid||b[1]-w*.22<mid||w<span*.085||w*mask.scaleX>height*.45||
-      b[0]-a[1]<gap||c[0]-b[1]<gap||a[1]-a[0]<gap||c[1]-c[0]<gap)return null;
-    pairs.push(b);
+  const limits={span,mid,gap:Math.max(2,span*.007),band:Math.max(1,Math.round(span*.008)),
+    drift:Math.max(2,span*.012),hole:Math.max(2,span*.022),totalHoles:Math.max(2,span*.035),minWidth:span*.085,maxWidth:height*.45/mask.scaleX};
+  const rowAt=pp=>Math.floor((bottom.y-height*pp/100)/mask.scaleY);
+  const offsets=hip&&legSplit(mask.rows,rowAt(level),limits)?[0,1,2,3,4]:[0];
+  for(const offset of offsets){
+    const y=bottom.y-height*(level+offset)/100;
+    const edges=bandEdges(mask.rows,rowAt(level+offset),limits);
+    if(edges)return edges.map(x=>({x:x*mask.scaleX,y}));
   }
-  const [left,right]=pairs[band],drift=Math.max(2,span*.012);
-  if(pairs.some(([l,r])=>Math.abs(l-left)>drift||Math.abs(r-right)>drift))return null;
-  return [{x:left*mask.scaleX,y},{x:right*mask.scaleX,y}];
+  return null;
 }

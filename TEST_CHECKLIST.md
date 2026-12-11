@@ -1,3 +1,8 @@
+# v0.1.20 front silhouette fixes
+1. Load MakeHuman and the same metallic reference that previously suggested only waist. Tap **Suggest Front points**, check the blue crown/soles, then **Apply Front alignment**. Look for six torso dots. If the hip guide hits the leg split, the hip dots should be on the continuous outline just above it; the status gives the offset.
+2. Drag a point and tap Suggest again. Existing marks should be kept. An actual arm overlap still stays manual; no suggested points should change the mesh or exports until a fit is applied.
+3. Preview and apply ready fits, export NOM once and sweep FIT. Side alignment and manual marks are unchanged. Run `node silhouette.test.mjs`, the existing landmark/mesh/NOM suite, and the actual reference through the browser without committing the image.
+
 # v0.1.19 editable silhouette suggestions
 1. Load MakeHuman. Pick full-length upright references on a plain or transparent background, cropped to one figure but with space all around. Tap **Suggest Front points** and **Suggest Side points**. Check or drag the blue crown and soles dots, then apply that view’s alignment.
 2. In Front, look for chest, waist and hip dots where there are visible gaps at both arms. Drag a dot, tap Suggest again and confirm it stays put. Clipped shoes, a cluttered backdrop and joined arm rows should not be guessed. Side torso depths and other regions remain manual.

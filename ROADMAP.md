@@ -14,3 +14,5 @@ Cris accepted v0.1.16 and asked for stronger giant proportions. v0.1.17 preserve
 Cris accepted v0.1.17. v0.1.18 adds a front-only arm width bundle at upper arm, forearm and wrist. These fits do not change pose or attempt to infer outlines where the arms overlap the body. Automatic marking remains the end goal.
 
 Cris accepted v0.1.18. v0.1.19 begins automatic-first marking with local silhouette suggestions and a review step. Extend reliable anatomical coverage only after clean and ambiguous silhouettes are checked. Keep guided manual placement for unsupported or unclear points.
+
+Cris accepted the v0.1.19 workflow with a partial-detection caveat. v0.1.20 improves Front shadow and pelvis handling and reports which torso rows still need manual marks. Keep uncertain silhouette cases manual.
