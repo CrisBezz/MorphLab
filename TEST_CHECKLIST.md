@@ -1,3 +1,8 @@
+# v0.1.18 arm-width bundle
+1. Load MakeHuman and choose a straight-on Front reference with both arms clear of the torso. Tap **Guide Front arm points**. At each dashed guide (upper arm, forearm, wrist), mark image-left outer, left inner, right inner, right outer. Skip a level if an arm overlaps the body.
+2. **Preview ready fits → Apply ready fits**. The three new fits alter arm width only (±25%); arm centres, torso and standing height should not shift. **Individual arm fits** can remove one adjustment independently.
+3. Export NOM and sweep the single **FIT** layer. Existing torso and leg fits can be combined. Automated: `node arm-fit.test.mjs <base.obj>`, the NOM format tests and the protected landmark replays. Batch and individual exports of the same marks must remain byte-identical.
+
 # v0.1.17 Realistic vs Stylised legs
 1. Mark the same exaggerated standing leg reference once. Under **Fit together → Thigh and calf range**, preview **Realistic**, then switch to **Stylised** without moving any marks. Read **reference** versus **preview** for each valid leg fit. The thigh gap may cap widening before the preset limit.
 2. Apply Stylised and export NOM. FIT at 0% is the unfitted shape, and 100% is the applied shape. Check the calves and thighs through the slider sweep: soles and knee height stay fixed without a knee fit, and the inner thighs do not merge.

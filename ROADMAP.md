@@ -10,3 +10,5 @@ Cris accepted the guided/batch workflow in v0.1.14. v0.1.15 bundles chest width 
 Cris accepted v0.1.15. v0.1.16 adds independent thigh and calf width and depth as a single guided bundle. These measure limb thickness, not stance or pose. Keep the manual fit paths as a correction option when automatic placement is introduced.
 
 Cris accepted v0.1.16 and asked for stronger giant proportions. v0.1.17 preserves the Realistic range and adds bounded Stylised leg fits with transparent limits. Strength applies only to the legs. Exact stance changes, asymmetric fitting and automatic reference detection are separate.
+
+Cris accepted v0.1.17. v0.1.18 adds a front-only arm width bundle at upper arm, forearm and wrist. These fits do not change pose or attempt to infer outlines where the arms overlap the body. Automatic marking remains the end goal.

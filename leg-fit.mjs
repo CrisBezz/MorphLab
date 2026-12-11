@@ -52,7 +52,7 @@ export function makeLegBaselines(mesh,body,joints){
   }));
 }
 export function legFitPlan(f,ref,base,range='realistic'){
-  const stylised=range==='stylised';
+  const stylised=range==='stylised'&&!f.arm,limb=f.arm?'arm':'leg';
   const view=f.view?'side':'front';
   if(!base)return {reason:'The sample '+f.name+' is unavailable.'};
   if(ref?.picking)return {reason:'Finish aligning the '+view+' reference first.'};
@@ -64,22 +64,22 @@ export function legFitPlan(f,ref,base,range='realistic'){
   if(!(h>0)||![...x,...y].every(Number.isFinite))return {reason:'Align crown and soles first.'};
   const ordered=x.slice(1).every((v,i)=>stylised&&!f.view&&i===1?v>=x[i]:v>x[i]);
   if(!ordered||(!stylised&&!f.view&&(x[2]-x[1])/h<.008))
-    return {reason:'Place points in image left-to-right order, without overlapping the leg outlines.'};
+    return {reason:'Place points in image left-to-right order, without overlapping the '+limb+' outlines.'};
   if(Math.max(...y)-Math.min(...y)>2.5||y.some(v=>Math.abs(v-base.level)>4))
     return {reason:'Keep all '+f.region+' points level and close to the guide.'};
   const widths=[(x[1]-x[0])/h];
   if(!f.view)widths.push((x[3]-x[2])/h);
   const target=widths.reduce((a,b)=>a+b,0)/widths.length;
-  if(widths.some(w=>w<.025||w>.23))return {reason:'Mark the span of one leg, not the entire stance.'};
+  if(widths.some(w=>w<(f.arm ? .012 : .025)||w>(f.arm ? .16 : .23)))return {reason:f.arm?'Mark each arm separately, not the span across the body.':'Mark the span of one leg, not the entire stance.'};
   if(!f.view&&Math.abs(widths[0]-widths[1])>target*.25)
-    return {reason:'The legs differ too much in width. Check the marks or use a straight-on reference.'};
+    return {reason:'The '+limb+'s differ too much in width. Check the marks or use a straight-on reference.'};
   const requested=target/base.width-1;
   if(Math.abs(requested)<.005)return {reason:'The marked '+f.measure+' already matches the sample within 0.5%.'};
   const low=stylised?-stylisedLegRange.narrow:-f.limit;
-  const high=stylised?Math.min(stylisedLegRange.widen,Math.max(0,base.gapLimit)):f.limit;
+  const high=stylised?Math.min(stylisedLegRange.widen,Math.max(0,base.gapLimit)):f.arm?Math.min(f.limit,base.gapLimit):f.limit;
   const relative=clamp(requested,low,high);
   const limitReason=relative===requested?null:
-    stylised?(requested>high&&high<stylisedLegRange.widen?'keeps the thigh gap open':'Stylised range limit'):'Realistic range limit';
+    stylised?(requested>high&&high<stylisedLegRange.widen?'keeps the thigh gap open':'Stylised range limit'):f.arm?'arm width limit':'Realistic range limit';
   return {...base,target,requested,relative,stylised,limitReason};
 }
 

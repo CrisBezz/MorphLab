@@ -34,3 +34,5 @@
 2026-12-11 v0.1.16: twelve new marks enable thigh and calf width from two separate front leg outlines and depth from a single side leg outline. The four bounded fits compose with all accepted torso and knee fits on one NOM FIT layer. Leg-only guides skip unrelated points.
 2026-12-11 v0.1.16: Cris confirmed PASS on iPad, but noted the small thigh and calf adjustment fell short of his giant reference.
 2026-12-11 v0.1.17: default Realistic deformation is unchanged; opt-in Stylised thigh/calf fits allow up to +65% / −35%. A conservative gap constraint can limit width before the preset ceiling. Readouts separate reference targets from available, previewed and applied changes.
+2026-12-11 v0.1.17: Cris confirmed PASS on iPad.
+2026-12-11 v0.1.18: bundle twelve front-reference points for upper-arm, forearm and wrist width. The arm-only guide skips body/leg marks. Use local separated HM08 arm cross-sections with an arm-to-torso clearance guard; preserve the existing fits and one NOM FIT layer.
