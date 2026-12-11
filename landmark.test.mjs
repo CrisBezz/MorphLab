@@ -299,3 +299,28 @@ assert.equal(await saveText(),combined);
 await exportLayer.onclick();
 assert.deepEqual(Buffer.from(await exports.at(-1).arrayBuffer()),combinedNOM);
 console.log('PASS: guided alignment skips and resumes, and batch application matches individual fits');
+
+// Changing the prospective range keeps marks and already applied fits.
+const legKinds=kinds.slice(-4);
+for(const kind of legKinds)els.get(kind+'-remove').onclick();
+const torsoOnly=await saveText(),range=els.get('leg-range'),readout=els.get('leg-readout');
+assert.equal((readout.textContent.match(/available \+12\.0%/g)??[]).length,4);
+range.onchange({target:{value:'stylised'}});
+assert.match(readout.textContent,/reference/);
+assert.doesNotMatch(readout.textContent,/available \+12\.0%/);
+batchPreview.onclick();assert.equal(await saveText(),torsoOnly);
+assert.match(readout.textContent,/preview/);
+batchApply.onclick();
+const stronger=await saveText();
+assert.notEqual(stronger,combined);
+await exportLayer.onclick();
+const strongerNOM=Buffer.from(await exports.at(-1).arrayBuffer());
+range.onchange({target:{value:'realistic'}});
+assert.equal(await saveText(),stronger);
+await exportLayer.onclick();
+assert.deepEqual(Buffer.from(await exports.at(-1).arrayBuffer()),strongerNOM);
+for(const kind of legKinds)els.get(kind+'-remove').onclick();
+assert.equal(await saveText(),torsoOnly);
+batchPreview.onclick();batchApply.onclick();
+assert.equal(await saveText(),combined);
+console.log('PASS: range changes retain marks and frozen fits; full-strength NOM survives switching back');

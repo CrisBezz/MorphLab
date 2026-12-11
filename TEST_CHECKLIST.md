@@ -1,3 +1,9 @@
+# v0.1.17 Realistic vs Stylised legs
+1. Mark the same exaggerated standing leg reference once. Under **Fit together → Thigh and calf range**, preview **Realistic**, then switch to **Stylised** without moving any marks. Read **reference** versus **preview** for each valid leg fit. The thigh gap may cap widening before the preset limit.
+2. Apply Stylised and export NOM. FIT at 0% is the unfitted shape, and 100% is the applied shape. Check the calves and thighs through the slider sweep: soles and knee height stay fixed without a knee fit, and the inner thighs do not merge.
+3. Switch the range back once applied: it should not change the mesh. Remove and reapply the leg fits to commit a different range. Torso, knee height, default Realistic exports and local-only image handling remain unchanged.
+4. Run `node stylised-leg.test.mjs <base.obj>`, the NOM tests, and both browser-module interaction replays. Exercise narrower and substantially wider legs, combined width/depth, unchanged topology and monotonic clearance with an applied hip fit.
+
 # v0.1.16 grouped leg fits
 1. Load MakeHuman and use standing references with both legs separated in Front and one clear leg outline in Side. With **Guide Front leg points**, mark each thigh and calf from image left to right: left outer, left inner, right inner, right outer. Each set must be level on the guide. The leg gap is not part of the width.
 2. With **Guide Side leg points**, mark the two silhouette edges of the same visible leg at thigh and calf level. Skip previously tested or obscured points.

@@ -1,6 +1,8 @@
 // Separate standing left/right leg cross-sections. Fit circumference axes
 // without treating the gap between the legs as part of the measurement.
 const limit=.12;
+export const stylisedLegRange=Object.freeze({narrow:.35,widen:.65});
+const clearance=.008; // minimum medial distance on either side of the fit plane
 const smooth=t=>t*t*(3-2*t);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
@@ -43,10 +45,14 @@ export function makeLegBaselines(mesh,body,joints){
     const widths=sections.map(({hi,lo})=>(hi[f.axis]-lo[f.axis])/height);
     const centers=sections.map(({hi,lo})=>(hi[f.axis]+lo[f.axis])/2);
     const width=(widths[0]+widths[1])/2;
-    return [f.id,widths.every(n=>n>.028&&n<.19)?{level,y,height,width,centers}:null];
+    const halfWidths=widths.map(w=>w*height/2);
+    const gapLimit=f.view?Infinity:Math.min(...centers.map((center,i)=>
+      (Math.abs(center)-height*clearance)/halfWidths[i]-1));
+    return [f.id,widths.every(n=>n>.028&&n<.19)?{level,y,height,width,centers,halfWidths,gapLimit}:null];
   }));
 }
-export function legFitPlan(f,ref,base){
+export function legFitPlan(f,ref,base,range='realistic'){
+  const stylised=range==='stylised';
   const view=f.view?'side':'front';
   if(!base)return {reason:'The sample '+f.name+' is unavailable.'};
   if(ref?.picking)return {reason:'Finish aligning the '+view+' reference first.'};
@@ -56,8 +62,9 @@ export function legFitPlan(f,ref,base){
       'Mark both edges of each '+f.region+' on the aligned front reference.'};
   const h=soles.y-crown.y,x=points.map(p=>p.x),y=points.map(p=>(soles.y-p.y)/h*100);
   if(!(h>0)||![...x,...y].every(Number.isFinite))return {reason:'Align crown and soles first.'};
-  if(x.slice(1).some((v,i)=>v<=x[i])||(!f.view&&(x[2]-x[1])/h<.008))
-    return {reason:'Place points in image left-to-right order, on separated leg outlines.'};
+  const ordered=x.slice(1).every((v,i)=>stylised&&!f.view&&i===1?v>=x[i]:v>x[i]);
+  if(!ordered||(!stylised&&!f.view&&(x[2]-x[1])/h<.008))
+    return {reason:'Place points in image left-to-right order, without overlapping the leg outlines.'};
   if(Math.max(...y)-Math.min(...y)>2.5||y.some(v=>Math.abs(v-base.level)>4))
     return {reason:'Keep all '+f.region+' points level and close to the guide.'};
   const widths=[(x[1]-x[0])/h];
@@ -68,17 +75,38 @@ export function legFitPlan(f,ref,base){
     return {reason:'The legs differ too much in width. Check the marks or use a straight-on reference.'};
   const requested=target/base.width-1;
   if(Math.abs(requested)<.005)return {reason:'The marked '+f.measure+' already matches the sample within 0.5%.'};
-  return {...base,target,requested,relative:clamp(requested,-f.limit,f.limit)};
+  const low=stylised?-stylisedLegRange.narrow:-f.limit;
+  const high=stylised?Math.min(stylisedLegRange.widen,Math.max(0,base.gapLimit)):f.limit;
+  const relative=clamp(requested,low,high);
+  const limitReason=relative===requested?null:
+    stylised?(requested>high&&high<stylisedLegRange.widen?'keeps the thigh gap open':'Stylised range limit'):'Realistic range limit';
+  return {...base,target,requested,relative,stylised,limitReason};
+}
+
+// Around each leg centre, scale the measured slice exactly. Blend the
+// medial gap back to x=0 with a positive-slope rational curve; the value and
+// slope agree at the inner edge even at large increases or decreases.
+function stylisedWidth(x,center,half,factor){
+  const r=Math.abs(x),c=Math.abs(center),inner=c-half,target=c-half*factor;
+  if(r>=inner)return Math.sign(x)*(c+(r-c)*factor);
+  const t=r/inner,q=factor*inner/target;
+  return Math.sign(x)*target*t/(q+(1-q)*t);
 }
 export function applyLegFit(f,mesh,plan,restVertices=mesh.v){
   return {...mesh,v:mesh.v.map((p,i)=>{
     const rest=restVertices[i],x=rest[0];
-    const longitudinal=1-Math.abs(rest[1]-plan.y)/(plan.height*f.span);
+    const dy=rest[1]-plan.y;
+    // Stylised legs use a broader falloff within the space between joints;
+    // knees, soles and pelvis remain outside those deformation bands.
+    const span=plan.stylised?(f.region==='thigh'?(dy<0?.099:.070):(dy<0?.080:.071)):f.span;
+    const longitudinal=1-Math.abs(dy)/(plan.height*span);
     if(longitudinal<=0||x===0)return p;
     // Fade at the split plane so helper geometry cannot flip across the gap.
     const split=smooth(clamp(Math.abs(x)/(.026*plan.height),0,1));
-    const center=plan.centers[x<0?0:1],axis=f.axis;
-    const delta=(rest[axis]-center)*plan.relative*split*smooth(longitudinal);
+    const side=x<0?0:1,center=plan.centers[side],axis=f.axis;
+    const gain=plan.relative*smooth(longitudinal);
+    const delta=plan.stylised&&axis===0?stylisedWidth(x,center,plan.halfWidths[side],1+gain)-x:
+      (rest[axis]-center)*plan.relative*split*smooth(longitudinal);
     return axis===0?[p[0]+delta,p[1],p[2]]:[p[0],p[1],p[2]+delta];
   })};
 }

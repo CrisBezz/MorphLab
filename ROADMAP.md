@@ -8,3 +8,5 @@ Cris accepted waist width in v0.1.13. v0.1.14 batches guided placement and the e
 Cris accepted the guided/batch workflow in v0.1.14. v0.1.15 bundles chest width and side depth at chest, waist, and hips. The next goal remains automatic-first marking with editable corrections; do not require the full guided pass for every fit.
 
 Cris accepted v0.1.15. v0.1.16 adds independent thigh and calf width and depth as a single guided bundle. These measure limb thickness, not stance or pose. Keep the manual fit paths as a correction option when automatic placement is introduced.
+
+Cris accepted v0.1.16 and asked for stronger giant proportions. v0.1.17 preserves the Realistic range and adds bounded Stylised leg fits with transparent limits. Strength applies only to the legs. Exact stance changes, asymmetric fitting and automatic reference detection are separate.

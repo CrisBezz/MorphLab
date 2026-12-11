@@ -85,11 +85,19 @@ for(const sign of [-1,1]){
   all=applyTorsoFit(fit,all,plan,base.v);
  }
  check(base,all);
+ const torsoAndKnees=all;
  for(const fit of legFits){
    const plan={...legs[fit.id],relative:-sign*fit.limit};
    check(base,applyLegFit(fit,base,plan));
    all=applyLegFit(fit,all,plan,base.v);
  }
  check(base,all);
+ let stylised=torsoAndKnees;
+ for(const fit of legFits){
+   const b=legs[fit.id];
+   const relative=sign<0?-.35:Math.min(.65,b.gapLimit);
+   stylised=applyLegFit(fit,stylised,{...b,relative,stylised:true},base.v);
+ }
+ check(base,stylised);
 }
 console.log('PASS: NOM v7 header, FIT data, exact topology and UV indices, 0/50/100% and both directions on HM08');

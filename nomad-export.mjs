@@ -1,4 +1,4 @@
-import {nomadGeometry} from './nomad-geometry.mjs?v=0.1.16';
+import {nomadGeometry} from './nomad-geometry.mjs?v=0.1.17';
 
 const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const enc=new TextEncoder(),align4=n=>Math.ceil(n/4)*4;

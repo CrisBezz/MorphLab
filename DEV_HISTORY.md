@@ -32,3 +32,5 @@
 2026-12-10 v0.1.15: eight additional draggable marks across front and side enable four bounded torso fits in one build: chest width and chest, waist and hip depth. Each is independently removable. Guided marking, combined fitting, OBJ and native NOM retain the same workflow.
 2026-12-11 v0.1.15: Cris confirmed PASS on iPad.
 2026-12-11 v0.1.16: twelve new marks enable thigh and calf width from two separate front leg outlines and depth from a single side leg outline. The four bounded fits compose with all accepted torso and knee fits on one NOM FIT layer. Leg-only guides skip unrelated points.
+2026-12-11 v0.1.16: Cris confirmed PASS on iPad, but noted the small thigh and calf adjustment fell short of his giant reference.
+2026-12-11 v0.1.17: default Realistic deformation is unchanged; opt-in Stylised thigh/calf fits allow up to +65% / −35%. A conservative gap constraint can limit width before the preset ceiling. Readouts separate reference targets from available, previewed and applied changes.
