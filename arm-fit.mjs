@@ -1,4 +1,4 @@
-import {legFitPlan} from './leg-fit.mjs?v=0.1.18';
+import {legFitPlan} from './leg-fit.mjs?v=0.1.19';
 
 const ease=t=>t*t*(3-2*t);
 function spec(id,region,initial){

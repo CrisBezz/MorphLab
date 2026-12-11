@@ -36,3 +36,5 @@
 2026-12-11 v0.1.17: default Realistic deformation is unchanged; opt-in Stylised thigh/calf fits allow up to +65% / −35%. A conservative gap constraint can limit width before the preset ceiling. Readouts separate reference targets from available, previewed and applied changes.
 2026-12-11 v0.1.17: Cris confirmed PASS on iPad.
 2026-12-11 v0.1.18: bundle twelve front-reference points for upper-arm, forearm and wrist width. The arm-only guide skips body/leg marks. Use local separated HM08 arm cross-sections with an arm-to-torso clearance guard; preserve the existing fits and one NOM FIT layer.
+2026-12-11 v0.1.18: Cris confirmed PASS on iPad.
+2026-12-11 v0.1.19: add opt-in local point suggestions. Plain/transparent standing references can draft editable Front and Side crown/soles. Front chest, waist and hip pairs are filled at existing guide heights only where both arms visibly separate from the torso. Do not overwrite partially or fully placed pairs. Side depths, joints, legs and arms remain manual. Fit preview, Apply and export behavior are unchanged.

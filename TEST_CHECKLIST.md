@@ -1,3 +1,9 @@
+# v0.1.19 editable silhouette suggestions
+1. Load MakeHuman. Pick full-length upright references on a plain or transparent background, cropped to one figure but with space all around. Tap **Suggest Front points** and **Suggest Side points**. Check or drag the blue crown and soles dots, then apply that view’s alignment.
+2. In Front, look for chest, waist and hip dots where there are visible gaps at both arms. Drag a dot, tap Suggest again and confirm it stays put. Clipped shoes, a cluttered backdrop and joined arm rows should not be guessed. Side torso depths and other regions remain manual.
+3. Preview and apply ready fits, then export a NOM and sweep **FIT**. Reference suggestion alone does not change exported geometry.
+4. Automated: `node silhouette.test.mjs` covers ordinary and giant-like outlines, transparency, overlap, clutter and cropped soles; run existing landmark and NOM replays as well.
+
 # v0.1.18 arm-width bundle
 1. Load MakeHuman and choose a straight-on Front reference with both arms clear of the torso. Tap **Guide Front arm points**. At each dashed guide (upper arm, forearm, wrist), mark image-left outer, left inner, right inner, right outer. Skip a level if an arm overlaps the body.
 2. **Preview ready fits → Apply ready fits**. The three new fits alter arm width only (±25%); arm centres, torso and standing height should not shift. **Individual arm fits** can remove one adjustment independently.
