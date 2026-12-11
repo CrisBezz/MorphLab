@@ -30,3 +30,5 @@
 2026-12-10 v0.1.14: guide front and side alignment/landmark placement through consecutive points, reuse existing marks, and preview/apply multiple ready fits together. The existing per-fit controls, geometry and NOM writer are unchanged.
 2026-12-10 v0.1.14: Cris confirmed PASS on iPad.
 2026-12-10 v0.1.15: eight additional draggable marks across front and side enable four bounded torso fits in one build: chest width and chest, waist and hip depth. Each is independently removable. Guided marking, combined fitting, OBJ and native NOM retain the same workflow.
+2026-12-11 v0.1.15: Cris confirmed PASS on iPad.
+2026-12-11 v0.1.16: twelve new marks enable thigh and calf width from two separate front leg outlines and depth from a single side leg outline. The four bounded fits compose with all accepted torso and knee fits on one NOM FIT layer. Leg-only guides skip unrelated points.

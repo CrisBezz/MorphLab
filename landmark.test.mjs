@@ -235,7 +235,7 @@ removeFit.onclick();assert.equal(exportLayer.disabled,true);
 console.log('PASS: NOM export is enabled only for an applied fit, alongside unchanged OBJ controls');
 
 // Guide steps use the same alignment and mark owners as individual editing.
-for(const [view,canvas,full] of [[front,frontCanvas,11],[side,sideCanvas,11]]){
+for(const [view,canvas,full] of [[front,frontCanvas,19],[side,sideCanvas,15]]){
  await view.querySelector('input').onchange({target:{files:[{}]}});
  const guide=view.querySelector('[data-guide]'),skip=view.querySelector('[data-guide-skip]'),status=view.querySelector('[data-ref-status]');
  guide.onclick();assert.match(status.textContent,new RegExp('1 / '+full));
@@ -253,7 +253,7 @@ for(const [view,canvas,full] of [[front,frontCanvas,11],[side,sideCanvas,11]]){
   canvas.onclick(tap(191,136.5));assert.match(status.textContent,/hip centreline/);
   guide.onclick();assert.equal(skip.hidden,true);
   assert.equal(find(front,'Front Left waist edge point').hidden,false);
-  guide.onclick();assert.match(status.textContent,/1 \/ 5.*shoulder/);
+  guide.onclick();assert.match(status.textContent,/1 \/ 13.*shoulder/);
   skip.onclick();skip.onclick();
   canvas.onclick(tap(135,174.4));canvas.onclick(tap(215,174.4));
  }else{
@@ -265,14 +265,20 @@ for(const [view,canvas,full] of [[front,frontCanvas,11],[side,sideCanvas,11]]){
   assert.match(status.textContent,/left hip depth edge/);
   canvas.onclick(tap(147,174.4));canvas.onclick(tap(203,174.4));
  }
+ assert.match(status.textContent,/left thigh/);
+ const thigh=view===front?[133,165,185,217]:[157,193];
+ for(const px of thigh)canvas.onclick(tap(px,210));
  assert.match(status.textContent,/knee/i);
  canvas.onclick(tap(175,223));
+ assert.match(status.textContent,/left calf/);
+ const calf=view===front?[131,155,195,219]:[162,188];
+ for(const px of calf)canvas.onclick(tap(px,273.75));
  assert.match(status.textContent,/Guided pass finished/);
  assert.equal(skip.hidden,true);
 }
 const batchPreview=els.get('batch-preview'),batchApply=els.get('batch-apply');
 assert.equal(batchPreview.disabled,false);
-assert.match(els.get('batch-fit-status').textContent,/knee height, hip width, waist width, chest width, chest depth, waist depth, hip depth/);
+assert.match(els.get('batch-fit-status').textContent,/knee height, hip width, waist width, chest width, chest depth, waist depth, hip depth, thigh width, thigh depth, calf width, calf depth/);
 const unmodified=await saveText();
 batchPreview.onclick();assert.equal(batchApply.hidden,false);
 assert.equal(await saveText(),unmodified);
@@ -283,7 +289,7 @@ const combined=await saveText();assert.notEqual(combined,unmodified);
 await exportLayer.onclick();
 const combinedNOM=Buffer.from(await exports.at(-1).arrayBuffer());
 assert.equal(combinedNOM.subarray(0,12).toString(),'Nomad Sculpt');
-const kinds=['knee','hip','waist','chestWidth','chestDepth','waistDepth','hipDepth'];
+const kinds=['knee','hip','waist','chestWidth','chestDepth','waistDepth','hipDepth','thighWidth','thighDepth','calfWidth','calfDepth'];
 for(const kind of kinds)els.get(kind+'-remove').onclick();
 assert.equal(await saveText(),unmodified);
 for(const kind of kinds){

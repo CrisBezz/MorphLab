@@ -6,3 +6,5 @@ ML1 foundation, the MakeHuman sample and body-only preview are accepted. ML2 man
 Cris accepted waist width in v0.1.13. v0.1.14 batches guided placement and the existing fits rather than introducing another deformation. Next, expand silhouette coverage in grouped increments.
 
 Cris accepted the guided/batch workflow in v0.1.14. v0.1.15 bundles chest width and side depth at chest, waist, and hips. The next goal remains automatic-first marking with editable corrections; do not require the full guided pass for every fit.
+
+Cris accepted v0.1.15. v0.1.16 adds independent thigh and calf width and depth as a single guided bundle. These measure limb thickness, not stance or pose. Keep the manual fit paths as a correction option when automatic placement is introduced.

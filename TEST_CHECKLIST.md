@@ -1,3 +1,9 @@
+# v0.1.16 grouped leg fits
+1. Load MakeHuman and use standing references with both legs separated in Front and one clear leg outline in Side. With **Guide Front leg points**, mark each thigh and calf from image left to right: left outer, left inner, right inner, right outer. Each set must be level on the guide. The leg gap is not part of the width.
+2. With **Guide Side leg points**, mark the two silhouette edges of the same visible leg at thigh and calf level. Skip previously tested or obscured points.
+3. **Preview ready fits → Apply ready fits**. Check all four new fits. Width changes across the front and depth from the side, without changing stance at the marks, knee height, or soles. The adjustment is capped at ±12%; **Individual thigh and calf fits** can remove one change without touching the others.
+4. Export NOM once and sweep **FIT**. The automated leg, landmark and native-NOM tests cover eleven compatible fits and verify unchanged vertex order, topology, UVs, and matching batch/individual OBJ and NOM exports.
+
 # v0.1.15 grouped torso fits
 1. Run **Guide Front points** and place the two chest-width edges on the dashed line, then continue or skip remaining marks. Run **Guide Side points** and mark both torso edges at chest, waist and hips. Use the image’s left and right edges, regardless of the facing direction. Mark torso, not arms/clothing. Points too skewed, reversed or off the dashed level must not enable that fit.
 2. **Preview ready fits → Apply ready fits**. Check the list for chest width, chest depth, waist depth and hip depth. If the test reference nearly matches HM08, move the corresponding pair slightly in or out to see a clear adjustment. Knee height and the waist/hip front-width controls can still be combined.

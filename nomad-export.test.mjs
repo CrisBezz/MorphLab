@@ -5,6 +5,7 @@ import {makeHumanBodyPreview} from './sample.mjs';
 import {makeHumanBaseHeights} from './comparison.mjs';
 import {previewKneeFit} from './knee-fit.mjs';
 import {exportFitNOM} from './nomad-export.mjs';
+import {legFits,makeLegBaselines,applyLegFit} from './leg-fit.mjs';
 import {makeHipBaseline,applyHipWidth,makeWaistBaseline,applyWaistWidth,torsoFits,makeTorsoBaselines,applyTorsoFit} from './hip-fit.mjs';
 
 function read(bytes){
@@ -74,6 +75,7 @@ for(const relative of [-.15,.15]){
  check(base,applyWaistWidth(combined,{...waist,relative:-relative},base.v));
 }
 const torso=makeTorsoBaselines(base,bodyMesh,makeHumanBaseHeights(base,body));
+const legs=makeLegBaselines(base,bodyMesh,makeHumanBaseHeights(base,body));
 for(const sign of [-1,1]){
  let all=previewKneeFit(base,{shift:sign*3,base:Knee,hip:Hip},lo,hi);
  all=applyWaistWidth(applyHipWidth(all,{...hip,relative:.15*sign},base.v),{...waist,relative:-.15*sign},base.v);
@@ -81,6 +83,12 @@ for(const sign of [-1,1]){
   const plan={...torso[fit.id],relative:sign*fit.limit};
   check(base,applyTorsoFit(fit,base,plan,base.v));
   all=applyTorsoFit(fit,all,plan,base.v);
+ }
+ check(base,all);
+ for(const fit of legFits){
+   const plan={...legs[fit.id],relative:-sign*fit.limit};
+   check(base,applyLegFit(fit,base,plan));
+   all=applyLegFit(fit,all,plan,base.v);
  }
  check(base,all);
 }
