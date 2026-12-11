@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorphLab 0.1.22 | Physique + Pose Proof</title>
+<style>
+:root{color-scheme:dark;background:#151c23;color:#e5f0f3;font:16px system-ui}
+body{max-width:920px;margin:0 auto;padding:20px}
+h1{margin:.5em 0 .2em} p{max-width:68ch;color:#b9c9d0}
+.controls{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin:18px 0}
+label{display:grid;gap:5px} input{max-width:100%;accent-color:#70ccd4}
+button,a{color:#bceef0} button{font:inherit;background:#263c47;padding:8px 12px;border:1px solid #43626a;border-radius:6px}
+[hidden]{display:none!important}
+figure{margin:0;display:grid;place-items:center;background:#11181d;border-radius:10px;padding:10px}
+canvas{max-width:100%;height:auto;display:block} figcaption{margin:8px;color:#b9c9d0;font-size:.9rem}
+code{font-size:.85em} .small{font-size:.85rem}
+</style>
+<header><small>MORPHLAB / EXPERIMENTAL BUILD 0.1.22</small>
+<h1>Physique + Pose Proof</h1>
+<p>Open the Giant proof case. FIT changes the physique in both views. Pose bends only the mesh on the right. The supplied two-view case fits the front and side outlines; it does not reconstruct muscle detail.</p></header>
+<main>
+<div class="controls">
+  <label>Open a proof case (.json)<input id="case" type="file" accept=".json,application/json"></label>
+  <label id="amount-label" hidden>Physique FIT <output id="percentage" for="amount">100%</output><input aria-label="Physique FIT strength" id="amount" type="range" min="0" max="100" value="100"></label>
+</div>
+<div class="controls" id="posing" hidden>
+  <label>Pose<select id="preset"><option value="both">Crouch + elbow bend</option><option value="elbow">Elbow bend</option><option value="crouch">Crouch</option><option value="standing">Standing</option></select></label>
+  <label>Bend <output id="bend-number" for="bend">100%</output><input id="bend" aria-label="Bend strength" type="range" min="0" max="100" value="100"></label>
+  <label>View<select id="angle"><option value="52">Three-quarter</option><option value="90">Side</option><option value="0">Front</option></select></label>
+  <label><input id="skeleton" type="checkbox"> Show joints</label>
+</div>
+<p id="status" role="status">Choose a prepared proof case. It stays on your device.</p>
+<figure hidden id="figure"><canvas id="view" width="680" height="460" aria-label="Standing and posed views of the same physique"></canvas>
+<figcaption>Standing on the left. The same physique posed on the right. The NOM download exports the standing FIT only.</figcaption></figure>
+<div class="controls"><button id="prepare" type="button" hidden>Prepare Nomad FIT</button><a id="download" hidden download="MorphLab-FIT-Proof.nom">Download NOM</a></div>
+<p class="small"><a href="../../">Back to MorphLab</a></p>
+</main>
+<script type="module">
+import {loadMakeHumanSample} from '../../sample.mjs?v=0.1.20';
+import {applyFrontProof} from '../../front-proof.mjs?v=0.1.22';
+import {loadPoseRig,buildPoseRig,poseProof} from '../../pose-proof.mjs?v=0.1.22';
+const $=key=>document.getElementById(key);
+let proof=null, rig=null, request=0, job=null, pending=false, url=null, cached=null;
+const c=$('view'),ctx=c.getContext('2d');
+function clear(){
+  if(url)URL.revokeObjectURL(url);url=null;
+  $('download').hidden=true;$('download').removeAttribute('href');
+}
+function draw(){
+  if(!proof||!rig)return;
+  const t=+$('amount').value/100,strength=+$('bend').value/100,key=$('preset').value;
+  const guards={elbow:key==='both'||key==='elbow',crouch:key==='both'||key==='crouch'};
+  const {relaxed,posed,standingJoints,posedJoints}=poseProof(proof,rig,{fit:t,
+    elbow:guards.elbow?strength:0,crouch:guards.crouch?strength:0});
+  $('percentage').textContent=Math.round(t*100)+'%';
+  $('bend-number').textContent=Math.round(strength*100)+'%';
+  $('bend').disabled=key==='standing';
+  const angle=+$('angle').value*Math.PI/180,cs=Math.cos(angle),sn=Math.sin(angle);
+  let floor=Infinity,crown=-Infinity,left=Infinity,right=-Infinity,back=Infinity,front=-Infinity;
+  for(const [x,y,z] of relaxed){
+    floor=Math.min(floor,y);crown=Math.max(crown,y);left=Math.min(left,x);right=Math.max(right,x);back=Math.min(back,z);front=Math.max(front,z);
+  }
+  const s=Math.min((c.height-55)/(crown-floor),c.width*.38/Math.max(.1,(right-left)*Math.abs(cs)+(front-back)*Math.abs(sn)));
+  const scale=(p,k)=>[c.width*(k*.5+.25)+(cs*(p[0]-(left+right)/2)-sn*(p[2]-(back+front)/2))*s,c.height-20-(p[1]-floor)*s];
+  ctx.clearRect(0,0,c.width,c.height);
+  for(let k=0;k<2;k++){
+    const p=(k?posed:relaxed).map(v=>scale(v,k)),j=k?posedJoints:standingJoints;
+    const outline=new Path2D();
+    for(const {corners} of proof.base.f){
+      const q=corners.map(([i])=>p[i]);
+      const area=q.reduce((v,[x,y],i)=>v+x*q[(i+1)%q.length][1]-y*q[(i+1)%q.length][0],0);
+      if(area<0)q.reverse();
+      outline.moveTo(...q[0]);for(let a=1;a<q.length;a++)outline.lineTo(...q[a]);outline.closePath();
+    }
+    ctx.fillStyle=k?'#71d1d9':'#a4b5be';ctx.fill(outline);
+    if($('skeleton').checked){
+      ctx.strokeStyle='#192d39';ctx.lineWidth=2;
+      for(const side of ['L','R'])for(const chain of [['upperarm01','lowerarm01','wrist'],['upperleg01','lowerleg01','foot']]){
+        const pts=chain.map(key=>scale(j[key+'.'+side],k));
+        ctx.beginPath();ctx.moveTo(...pts[0]);for(const q of pts.slice(1))ctx.lineTo(...q);ctx.stroke();
+        ctx.fillStyle='#ffce81';for(const q of pts){ctx.beginPath();ctx.arc(...q,4,0,Math.PI*2);ctx.fill();}
+      }
+    }
+    ctx.strokeStyle='#485d64';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(c.width*k*.5+20,c.height-18);ctx.lineTo(c.width*(k+1)*.5-20,c.height-18);ctx.stroke();
+    ctx.fillStyle='#e6f3f8';ctx.font='16px system-ui';ctx.textAlign='center';
+    ctx.fillText(k?'Pose test':'Standing',c.width*(k*.5+.25),20);
+  }
+}
+const redraw=()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()});}};
+for(const key of ['amount','bend','preset','angle','skeleton'])$(key).oninput=redraw;
+$('case').onchange=async()=>{
+  const file=$('case').files[0];if(!file)return;
+  const serial=++request;proof=null;rig=null;clear();$('figure').hidden=$('amount-label').hidden=$('prepare').hidden=$('posing').hidden=true;
+  $('prepare').disabled=false;
+  $('status').textContent='Loading the verified body and checking the fit…';
+  try{
+    if(file.size>100000)throw Error('This proof case is too large.');
+    const recipe=JSON.parse(await file.text());
+    if(!cached){
+      const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+      try{
+        const [{base},[skeleton,weights]]=await Promise.all([loadMakeHumanSample(fetch,ac.signal),loadPoseRig(fetch,ac.signal)]);
+        cached={base,skeleton,weights};
+      }finally{clearTimeout(timer);}
+    }
+    const next=applyFrontProof(cached.base,recipe,{useDepth:true});
+    const nextRig=buildPoseRig(cached.base,next,cached.skeleton,cached.weights);
+    if(serial!==request)return;
+    proof=next;rig=nextRig;$('amount').value=100;
+    $('figure').hidden=$('amount-label').hidden=$('prepare').hidden=$('posing').hidden=false;
+    $('status').textContent=recipe.depth?'Ready: front + side physique. Pose is separate.':'Ready: front-only physique. Pose is separate.';
+    draw();
+  }catch(err){if(serial===request)$('status').textContent='Could not load the proof: '+err.message;}
+};
+$('prepare').onclick=async()=>{
+  if(!proof||job===proof)return;
+  const active=job=proof;clear();$('prepare').disabled=true;
+  try{
+    const {exportFitNOM}=await import('../../nomad-export.mjs?v=0.1.20');
+    if(active!==proof)return;
+    const bytes=exportFitNOM(active.base,active.fitted);
+    url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+    $('download').href=url;$('download').hidden=false;
+  }catch(err){if(active===proof)$('status').textContent=err.message;}
+  finally{if(job===active)job=null;if(active===proof)$('prepare').disabled=false;}
+};
+</script>
+</html>

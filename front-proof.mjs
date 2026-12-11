@@ -64,18 +64,47 @@ export function frontWarp(recipe){
     return {xy:[u,v],minDet:Math.min(1,1+trace+q,1+trace*t+q*t*t)};
   };
 }
-export function applyFrontProof(mesh,recipe){
+// Optional calibrated profile, read by the isolated two-view proof only. It
+// changes Z as a positive affine transform per height and cannot change the
+// already-tested front projection. Height and pose do not come from this map.
+function depthAt(depth){
+  const bands=depth?.bands;
+  if(depth?.kind!=='morphlab-side-bands-v1'||!Array.isArray(bands)||bands.length<2||bands.length>40||
+    bands.some((b,i)=>!finite(b,3)||b[0]<0||b[0]>1||b[1]<.6||b[1]>2.5||Math.abs(b[2])>.14||
+      (i>0&&b[0]-bands[i-1][0]<.007))||bands[0][0]!==0||bands.at(-1)[0]!==1)
+    throw Error('Invalid side depth calibration.');
+  const slopes=[1,2].map(k=>bands.map((b,i)=>{
+    if(i===0||i===bands.length-1)return 0;
+    const a=bands[i-1],c=bands[i+1],left=(b[k]-a[k])/(b[0]-a[0]),right=(c[k]-b[k])/(c[0]-b[0]);
+    return left*right<=0?0:2*left*right/(left+right);
+  }));
+  return h=>{
+    h=Math.max(0,Math.min(1,h));
+    const hi=Math.max(1,bands.findIndex(b=>b[0]>=h)),a=bands[hi-1],b=bands[hi];
+    const dt=b[0]-a[0],t=(h-a[0])/dt,t2=t*t,t3=t2*t;
+    return slopes.map((s,i)=>(2*t3-3*t2+1)*a[i+1]+(t3-2*t2+t)*dt*s[hi-1]+
+      (-2*t3+3*t2)*b[i+1]+(t3-t2)*dt*s[hi]);
+  };
+}
+export function applyFrontProof(mesh,recipe,{useDepth=false}={}){
   const base=bodyOnly(mesh),warp=frontWarp(recipe),lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];
   for(const p of base.v)for(let i=0;i<2;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]);}
   const center=(lo[0]+hi[0])/2,span=hi[1]-lo[1];
   if(!(span>0))throw Error('Proof mesh is missing standing height.');
+  const profile=useDepth&&recipe.depth?depthAt(recipe.depth):null;
   let minDet=1;
-  const v=base.v.map(([x,y,z])=>{
+  const mapPoint=([x,y,z])=>{
     const r=warp((x-center)/span,(lo[1]-y)/span);
     if(!finite(r.xy,2)||!Number.isFinite(r.minDet)||r.minDet<=.08)
       throw Error('The proof would fold or crush a section during the FIT sweep.');
     minDet=Math.min(minDet,r.minDet);
-    return [center+span*r.xy[0],lo[1]-span*r.xy[1],z];
-  });
-  return {base,fitted:{...base,v},minDet};
+    const [factor,offset]=profile?profile(-r.xy[1]):[1,0];
+    const u=Math.max(0,Math.min(1,((-r.xy[1])-.855)/.065));
+    const headKeep=u*u*(3-2*u);
+    // The broad silhouette is evidence for the trunk, not facial features.
+    const bulk=1-headKeep;
+    return [center+span*r.xy[0],lo[1]-span*r.xy[1],z*(1+(factor-1)*bulk)+span*offset*bulk];
+  };
+  const v=base.v.map(mapPoint);
+  return {base,fitted:{...base,v},minDet,mapPoint};
 }

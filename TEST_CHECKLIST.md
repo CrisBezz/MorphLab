@@ -1,3 +1,9 @@
+# v0.1.22 isolated pose separation proof
+1. Open `/proof/0.1.22/` and choose the private Giant Powerhouse two-view JSON. Both panes start with the same fitted physique, standing on the left and crouch + elbow bend on the right. Side view rotates the mesh to inspect the fitted depth. Opening a 0.1.21 case still gives its front-only fit.
+2. Change Pose, Bend and View; turn on Show joints. With pose Standing both panes must show the same mesh. Physique FIT should affect both panes without changing any pose control.
+3. Prepare and download NOM while crouched. Exported positions and FIT offsets must match the standing export; no crouch or elbow rotations belong to FIT.
+4. Run `node pose-proof.test.mjs <base.obj> <default.mhskel> <default_weights.mhw> [private-case.json]` and the existing 0.1.21 and native NOM tests. Keep all private assets outside the repository.
+
 # v0.1.21 isolated front proof
 1. Open the supplied private comparison and NOM. Sweep the single FIT layer from 0% (same MakeHuman skin) to 100% (curated front fit). Expect broader shoulders, larger arms and legs, and lowered arms. Judge likeness from the front only; depth and muscle relief were not reconstructed.
 2. In `/proof/0.1.21/`, open the supplied private JSON case, sweep FIT and prepare/download NOM. The main app and ordinary fits are unchanged. Never commit the reference image, case file, or generated exports.
